@@ -42,8 +42,6 @@ After an interruption, repeat the original `run` command with `--resume`. Only m
 
 Runs contain prompts, generated text, endpoint receipts and local paths. Review files before sharing them. [Coding method and saved results](docs/coding.md)
 
-## Legacy measurements and automation
-
-Use explicit `--workload standard` or `--workload speculative-production` to reproduce fixed-length raw-trace measurements. `legacy-standard` and `legacy-speculative-production` are aliases. [Legacy method](docs/method.md)
+## Automation
 
 [Automation options](docs/automation.md) cover readiness checks, progress events and endpoint identities.
