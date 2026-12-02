@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "planned_timed_requests",
+    "completed_timed_requests",
+    "rows",
+    "settings",
+    "answer_status_counts",
+    "cache_evidence",
+    "missing_batches",
+    "last_error",
+    "decode_basis_counts",
+    "output_cap_reached_count",
+    "workload_status",
+    "requests_requiring_review",
+    "review_reason_counts",
+    "failed_warmups"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "status": {
+      "enum": [
+        "partial",
+        "complete"
+      ]
+    },
+    "planned_timed_requests": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "completed_timed_requests": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "concurrency",
+          "history_target",
+          "case",
+          "measured_repeats",
+          "decode_rate_repeats",
+          "prefill_tokens_per_second",
+          "decode_tokens_per_second",
+          "repeats"
+        ],
+        "properties": {
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "history_target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "case": {
+            "type": "string"
+          },
+          "measured_repeats": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "decode_rate_repeats": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "prefill_tokens_per_second": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "mean",
+                  "stddev"
+                ],
+                "properties": {
+                  "mean": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "stddev": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "decode_tokens_per_second": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "mean",
+                  "stddev"
+                ],
+                "properties": {
+                  "mean": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "stddev": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "repeats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "repeat",
+                "pp_tps",
+                "tg_tps",
+                "requests"
+              ],
+              "properties": {
+                "repeat": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "pp_tps": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "tg_tps": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "requests": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "lane",
+                      "history_tokens",
+                      "append_tokens",
+                      "cached_tokens",
+                      "computed_prompt_tokens",
+                      "output_tokens",
+                      "tg_tps",
+                      "pp_tps",
+                      "first_token_seconds",
+                      "first_visible_answer_seconds",
+                      "turn_seconds",
+                      "content",
+                      "answer_status",
+                      "first_event_tokens",
+                      "decode_basis",
+                      "output_cap_reached",
+                      "request_sha256",
+                      "cache_evidence",
+                      "finish_reason",
+                      "replayed_history_tokens",
+                      "whole_turn_output_tokens_per_second",
+                      "usage"
+                    ],
+                    "properties": {
+                      "lane": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "history_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "append_tokens": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "cached_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "computed_prompt_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "output_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "tg_tps": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "pp_tps": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "first_token_seconds": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "first_visible_answer_seconds": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "turn_seconds": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "answer_status": {
+                        "enum": [
+                          "blank",
+                          "no-visible-answer",
+                          "answer-channel-unknown",
+                          "repeated-pattern",
+                          "visible-ungraded"
+                        ]
+                      },
+                      "first_event_tokens": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      },
+                      "decode_basis": {
+                        "type": "string"
+                      },
+                      "output_cap_reached": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "protocol",
+        "workload",
+        "output_tokens",
+        "depths",
+        "cases",
+        "renderer",
+        "pack",
+        "model",
+        "adapter",
+        "repeats",
+        "concurrency"
+      ],
+      "properties": {
+        "protocol": {
+          "const": "model-rendered-coding-v2"
+        },
+        "workload": {
+          "enum": [
+            "coding-turn-v2",
+            "coding-append-2k-v2"
+          ]
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "depths": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "renderer": {
+          "type": "object"
+        },
+        "pack": {
+          "type": "object"
+        }
+      }
+    },
+    "answer_status_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "cache_evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "missing_batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "concurrency",
+          "history_target",
+          "case",
+          "repeat"
+        ],
+        "properties": {
+          "concurrency": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "history_target": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "case": {
+            "type": "string"
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "last_error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decode_basis_counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "output_cap_reached_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workload_status": {
+      "enum": [
+        "needs-review",
+        "passed",
+        "pending"
+      ]
+    },
+    "requests_requiring_review": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "review_reason_counts": {
+      "type": "object"
+    },
+    "failed_warmups": {
+      "type": "object"
+    }
+  }
+}

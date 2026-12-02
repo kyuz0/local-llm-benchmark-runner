@@ -1,0 +1,856 @@
+{
+  "id": "aiohttp-3.14.3-source-v1",
+  "description": "Python/Cython source, documentation, examples, tests and release notes from the aiohttp 3.14.3 source distribution. Duplicate and empty files omitted.",
+  "source": "aiohttp Python source distribution",
+  "revision": "3.14.3",
+  "files": [
+    {
+      "path": "aiohttp/helpers.py",
+      "sha256": "b7be09d3a4541df3745ac42e0a4ea33dc160f31327d13fe06c679c162cb80d7e"
+    },
+    {
+      "path": "aiohttp/http_parser.py",
+      "sha256": "1ebbd39169feadeefd64e9ce3c811fff9b3fbfb5c5faf3b282ba9c70cdf54c1a"
+    },
+    {
+      "path": "aiohttp/streams.py",
+      "sha256": "93e5c3a007dbdcff2de6c1ef5b210e357cd81e8678266258aff69907d09017a7"
+    },
+    {
+      "path": "aiohttp/web_request.py",
+      "sha256": "44c1ef497e5531774f73618dcb399fc181b2433f363cbd79785c1694fb2d815b"
+    },
+    {
+      "path": "aiohttp/web_urldispatcher.py",
+      "sha256": "95cf42a2eead3fc6094c94b630441655c255f42e5d14a4f285d08b8cbb643b35"
+    },
+    {
+      "path": "aiohttp/http_writer.py",
+      "sha256": "6d71d75d69049f249d617ddc0a6602160345b27c703cd0acfb49cc8d23c3440a"
+    },
+    {
+      "path": "aiohttp/web_protocol.py",
+      "sha256": "47218aeeee0ba65f320b6ad26c770a8988520db2926c7b80f8665368df2af916"
+    },
+    {
+      "path": "aiohttp/multipart.py",
+      "sha256": "7121ee94a7643f5e69bcb0f52785884b7722737afe50591d4b060e386162e545"
+    },
+    {
+      "path": "aiohttp/connector.py",
+      "sha256": "d226165168e173ccc363059df89e26b5f863a23cc645171b9d06e7bb063e9e35"
+    },
+    {
+      "path": "aiohttp/client_reqrep.py",
+      "sha256": "456c97cee222d0d11335eb8d00331b58f19dfa6c5ca552ec550334379f36a54f"
+    },
+    {
+      "path": "aiohttp/client.py",
+      "sha256": "a5467752c13ae51bf5731a8e3997d5f8b44ab1c0c54b11a906e878ff3cc31701"
+    },
+    {
+      "path": "aiohttp/web_response.py",
+      "sha256": "022fb2844cb14d60f2526f54ef89a46f1b4a4c0a925a7830a42e0d2d2f93295f"
+    },
+    {
+      "path": "aiohttp/web_app.py",
+      "sha256": "8664ff0d65cac0732a98504b13c24785ebcb69a4d24fbde2928bc8231fd3c3a9"
+    },
+    {
+      "path": "aiohttp/web_runner.py",
+      "sha256": "3c651d66cfdddaacccdd39dbeb2090428c5fc2a41916e56bfcd18824166af4cb"
+    },
+    {
+      "path": "aiohttp/payload.py",
+      "sha256": "317725fcad2071b96437f6055c4fd4a7a37b210c231fcb8ce074df9fd0316e68"
+    },
+    {
+      "path": "aiohttp/cookiejar.py",
+      "sha256": "63cd1bebf8528838b894dd2239bdd7e7df3754e35ffa2e068511f8e3b8334ebd"
+    },
+    {
+      "path": "aiohttp/web_fileresponse.py",
+      "sha256": "e6f95ff8e99f805c46e4ed731abce4f923d191bb39f22ccb95b425753f831d71"
+    },
+    {
+      "path": "aiohttp/__init__.py",
+      "sha256": "4a96df06854e134b12d39edc0b2a176eb907591b0d5f84c117cec93d9beb2dd0"
+    },
+    {
+      "path": "aiohttp/_cookie_helpers.py",
+      "sha256": "b8e7bcbf9cb1f4df4dd891c526240e8ee3764a2215ec3d65c674dfad773aa045"
+    },
+    {
+      "path": "aiohttp/_cparser.pxd",
+      "sha256": "1b0d21c1609b408ad8c09eaf81148eab3bf463b4b88ff79b8e7d15ba8881e8ec"
+    },
+    {
+      "path": "aiohttp/_find_header.pxd",
+      "sha256": "d067f01423cddb3c442933b5fcc039b18ab651fcec1bc91c577693aafc25cf78"
+    },
+    {
+      "path": "aiohttp/_http_parser.pyx",
+      "sha256": "9f07dd3a96a10c47f0412b1b6b7c61e0181b98c007c4b681370c2f3b5f1dfc5d"
+    },
+    {
+      "path": "aiohttp/_http_writer.pyx",
+      "sha256": "16686a44bbfeab2bcbd8126f570935dbc545ab060c6f56f5bc72cf0adddac170"
+    },
+    {
+      "path": "aiohttp/_websocket/__init__.py",
+      "sha256": "31aaf747dfef04dfc46b896c5bb8930155c3ece2acc0a3c6a85e71812cadefb9"
+    },
+    {
+      "path": "aiohttp/_websocket/helpers.py",
+      "sha256": "94c0dba6265e7e61d318dc63a5ee8ad3d665174e3c2b1cdc3af6e1f9962abe0d"
+    },
+    {
+      "path": "aiohttp/_websocket/mask.pxd",
+      "sha256": "b01999d409b29bd916e067bc963d5f2d9ee63cfc9ae0bccb769910131417bf93"
+    },
+    {
+      "path": "aiohttp/_websocket/mask.pyx",
+      "sha256": "0478ceb55d0ed30ef1a7da742cd003449bc69a07cf9fdb06789bd2b347cbfffe"
+    },
+    {
+      "path": "aiohttp/_websocket/models.py",
+      "sha256": "8092ec93191429a91816c54c76339c9528ede35ad059108be117d107fc26c0ed"
+    },
+    {
+      "path": "aiohttp/_websocket/reader.py",
+      "sha256": "782e2a4b4739b0e790d9e6c01cb681a48693545692297efda58db1be1dcfab2c"
+    },
+    {
+      "path": "aiohttp/_websocket/reader_c.pxd",
+      "sha256": "97e3831a92693b1e05c69b02b644722139a646f065468f26bfceea36079065ba"
+    },
+    {
+      "path": "aiohttp/_websocket/reader_c.py",
+      "sha256": "32893711b491ce7cc44800a61d7b934e268e713aaa07ff9cfc2b65d51c71b648"
+    },
+    {
+      "path": "aiohttp/_websocket/writer.py",
+      "sha256": "240e1e8ce40c0af02f2177bfd1feae471fda1923b8fb35547351c9059d76e5a9"
+    },
+    {
+      "path": "aiohttp/abc.py",
+      "sha256": "2afa4cdf00c45a5fe221d3505f73449c97f7a5802d831ca702fa79b3826436b5"
+    },
+    {
+      "path": "aiohttp/base_protocol.py",
+      "sha256": "6cbe9d4a535a71b9a59f6d0f95ecff82a6174dc15e83e5758641d50e4e2cf2f5"
+    },
+    {
+      "path": "aiohttp/client_exceptions.py",
+      "sha256": "5ef279ee9a58b3622e6dc63779f054912a4f125c100eab7749653fcacb2f8f22"
+    },
+    {
+      "path": "aiohttp/client_middleware_digest_auth.py",
+      "sha256": "a0d6d68f9b0182a420cd058fb7b65aae2cac62d858d7d1da8fa56c588cfe2496"
+    },
+    {
+      "path": "aiohttp/client_middlewares.py",
+      "sha256": "90fe4df4233340f3063c813275e55488b5132ecc3c565f06af8a8059876edef3"
+    },
+    {
+      "path": "aiohttp/client_proto.py",
+      "sha256": "97410f4003d3340801e503910841ea84057c7e075bfb94b19bd720f28780bf46"
+    },
+    {
+      "path": "aiohttp/client_ws.py",
+      "sha256": "3e230b6d637a2011171a25aea8bd4ac90a880327431ac58c8ad5ffa5df1c8cba"
+    },
+    {
+      "path": "aiohttp/compression_utils.py",
+      "sha256": "fc74c62bd7593a88c6778932ae4d80e7202dd69cd5c8a261e001f97951f40d0f"
+    },
+    {
+      "path": "aiohttp/formdata.py",
+      "sha256": "cd1596d8e0d891679a84339dfa1c2b6befff1148b3741d9b7fa8403209022a17"
+    },
+    {
+      "path": "aiohttp/hdrs.py",
+      "sha256": "af5aa1d4faf3f619b00bc2690068a119ddc790efddb99fd4e28ad584bd2bc2b7"
+    },
+    {
+      "path": "aiohttp/http.py",
+      "sha256": "0875f116d3972bce513628d891fa63be309b2a525cde120646c08502787cde19"
+    },
+    {
+      "path": "aiohttp/http_exceptions.py",
+      "sha256": "2359f2a29b75b185741aaa56dab6b8a670a615c3aa3280c2e1d10b821124da52"
+    },
+    {
+      "path": "aiohttp/http_websocket.py",
+      "sha256": "f2354db21b6034f4839da6f40dcd6500eec716fb53ef2efd7992a35175fa7b6f"
+    },
+    {
+      "path": "aiohttp/log.py",
+      "sha256": "05b34ac7d7b754c226d31623648d087010684bbc2375e21e49a88913bfaa2b68"
+    },
+    {
+      "path": "aiohttp/payload_streamer.py",
+      "sha256": "3c6a892adff571affb8baa7552053c8eba4ed6da0eb791100d030e2bd2e3b55e"
+    },
+    {
+      "path": "aiohttp/pytest_plugin.py",
+      "sha256": "786851a32d1328d390de6b5a6e4a68320b74253867543af8d3a87f93266441ef"
+    },
+    {
+      "path": "aiohttp/resolver.py",
+      "sha256": "898d0e938b565b961ba460a6faef1de47aa616234c9925fd182b9689e7ef0060"
+    },
+    {
+      "path": "aiohttp/tcp_helpers.py",
+      "sha256": "05269da9559a0693050d15a785a691f78d4df4c88367b6dd4ebc6009bd025be3"
+    },
+    {
+      "path": "aiohttp/test_utils.py",
+      "sha256": "34bc9b519fc7cda76d1b83541eed5344c72340588db26eba191123720e45ad97"
+    },
+    {
+      "path": "aiohttp/tracing.py",
+      "sha256": "e26a2435329d5f962ea12aef5671b80fb5933ccc1ef949581d563142346fe05c"
+    },
+    {
+      "path": "aiohttp/typedefs.py",
+      "sha256": "23e57a4b84fbddf23fc2425f05888bee8b44791bd51e649db24f9860f47a163d"
+    },
+    {
+      "path": "aiohttp/web.py",
+      "sha256": "82ccb14523d65778998cf51b391ddd206729d639b696d06d5f090f87dd5ca374"
+    },
+    {
+      "path": "aiohttp/web_exceptions.py",
+      "sha256": "0ac106f3c75020d612169925084ffb6d980bd485631e8cb97654d25501873d14"
+    },
+    {
+      "path": "aiohttp/web_log.py",
+      "sha256": "949083b19db1269ec7a92ba28da4d9caac49d283563e1c31244d45546516c165"
+    },
+    {
+      "path": "aiohttp/web_middlewares.py",
+      "sha256": "3887e79c21c98119ca8f30e31e873f57335c2ee55ff72f24bf9693cccd951af7"
+    },
+    {
+      "path": "aiohttp/web_routedef.py",
+      "sha256": "4bfb917c9f3b2c233f7c54c022ba984d6888a83024d292cb61d52bd6f194f413"
+    },
+    {
+      "path": "aiohttp/web_server.py",
+      "sha256": "2dac13e3b489b8b48862090058bfe1685807ea5572ba80f7cf2153bc16adbec1"
+    },
+    {
+      "path": "aiohttp/web_ws.py",
+      "sha256": "7ea13e73de5dc6fc2465f9bc33ebca78fe690ad7870a6ae101d23ed68e09df8f"
+    },
+    {
+      "path": "aiohttp/worker.py",
+      "sha256": "60ac0e0164f6178c892f6b10a2da9dd376c6b7534411d35b78bf0b5afde20a10"
+    },
+    {
+      "path": "docs/abc.rst",
+      "sha256": "eb98b85b33c4144a023d41c83d36d379ae42988a1597e33c403bf003542724c0"
+    },
+    {
+      "path": "docs/built_with.rst",
+      "sha256": "1c8d38a159ae4e50a3376111ea47f8e01db962d4267e6ff341ef25cb8944cc01"
+    },
+    {
+      "path": "docs/changes.rst",
+      "sha256": "4c42ecc4107f9b8683433f64855d8272d5155290a2430a39a3109ca4142de4b1"
+    },
+    {
+      "path": "docs/client.rst",
+      "sha256": "39a617aeca31d73898f18f3efa20619d526a15dcbc321e9a3df4aee8b0cfe7fb"
+    },
+    {
+      "path": "docs/client_advanced.rst",
+      "sha256": "cf6f0b55a4f7d7a2be62ca09700d56d962ad5f87695c4a23394c5ff9f7138895"
+    },
+    {
+      "path": "docs/client_middleware_cookbook.rst",
+      "sha256": "d534db77cfd6b76aab2b5c487b4070821d8a33f04847ad912ae8f482f907c54f"
+    },
+    {
+      "path": "docs/client_quickstart.rst",
+      "sha256": "0913d839058be4acca997a296ab1ef50d54df3ff0857dcd34b8daa7d549a7741"
+    },
+    {
+      "path": "docs/client_reference.rst",
+      "sha256": "bbc6aab38d1b47cfe28fe7f9dc492e1aa99a1417e8f34d95886a0c84058cec83"
+    },
+    {
+      "path": "docs/code/client_middleware_cookbook.py",
+      "sha256": "2cf62d044097d7f9312fd75fecb12c25b32a048c8181586e2f4ba041ad38ccbe"
+    },
+    {
+      "path": "docs/conf.py",
+      "sha256": "b613a6284df8886e36bf98453cab4964e246f849a047f25efd2d588a15fcfd4c"
+    },
+    {
+      "path": "docs/contributing-admins.rst",
+      "sha256": "42413100cb22a63e097d5069201cbc054542cc176ae3701a9f951fb54d49322b"
+    },
+    {
+      "path": "docs/contributing.rst",
+      "sha256": "47e01e8572bfe03ece68a2811d1d15d4fb137eed8cf41e2b8bba1af6dda246fa"
+    },
+    {
+      "path": "docs/deployment.rst",
+      "sha256": "b32bc481a101ff1ba3a9eb67448fa14951980ddcb82b243b9e02dfb3faae5413"
+    },
+    {
+      "path": "docs/essays.rst",
+      "sha256": "90e25f4b6ee9777d0ba9be8cd753b45338014dd34ceb8ecbb38f84510712297e"
+    },
+    {
+      "path": "docs/external.rst",
+      "sha256": "54cf7cd3b6b3c92c86408a558c521a82a186eb664543c9c01e49b9989dafdce8"
+    },
+    {
+      "path": "docs/faq.rst",
+      "sha256": "70f8d7933f458166436c6e630c1bd34c6dd2350a1e23d4cc08dd5d0e84fa2192"
+    },
+    {
+      "path": "docs/glossary.rst",
+      "sha256": "8e74bd55803fd1f9ac5a26dfba90f6962671e3dc6233ddf1347bf7a77f5fe594"
+    },
+    {
+      "path": "docs/http_request_lifecycle.rst",
+      "sha256": "23c5600f546b2dd4dbc4dad341b67886de1cd60325a3d82d84ec9ffc7a3a81ef"
+    },
+    {
+      "path": "docs/index.rst",
+      "sha256": "09aa91ccd3330c437577d122e3935b793f0392a2e3fbaf0e7167ba7bde95bc4d"
+    },
+    {
+      "path": "docs/logging.rst",
+      "sha256": "419ae2ac1ca4097c4cffb8ed561d727d5be9dded5706d11bceeaad6540527e10"
+    },
+    {
+      "path": "docs/migration_to_2xx.rst",
+      "sha256": "2a70223310cc6af79210eba4f03ce5bc6b6d3bc3e21dc02377df59186ec3a1b2"
+    },
+    {
+      "path": "docs/misc.rst",
+      "sha256": "6982b2006827987bbd1d0ff806cd08034650acdd7e8ee8ece1e2ea26506a2a3d"
+    },
+    {
+      "path": "docs/multipart.rst",
+      "sha256": "73bb01c132db9d01a8da272cd6fc18a5e68ebf8127e621dcf6d4eb6812efa37c"
+    },
+    {
+      "path": "docs/multipart_reference.rst",
+      "sha256": "c1629410a70dd30047ead08cbbee92a9f0d114d18031d86b210b5fc4c7427541"
+    },
+    {
+      "path": "docs/new_router.rst",
+      "sha256": "c9b331a65a18cf670ccdaf162e6e753aa99877cbeae019d95c709bb3322f723b"
+    },
+    {
+      "path": "docs/powered_by.rst",
+      "sha256": "72f47001b88ee65d44f04304462a0308ecd6cd306220c29ee00074f6ae0f7f14"
+    },
+    {
+      "path": "docs/streams.rst",
+      "sha256": "e038715f552a148004ed75650e68d34287490d639ebdb71111fb38b43eec2ad9"
+    },
+    {
+      "path": "docs/structures.rst",
+      "sha256": "80a739ea2384e91946f8927ce14004d56a09fd63ce42840f91d5742e58d2fe86"
+    },
+    {
+      "path": "docs/testing.rst",
+      "sha256": "7ee122d492e8af7de4adb28e79c91e802ca72f9fac77a54d66e8c00311a3dc75"
+    },
+    {
+      "path": "docs/third_party.rst",
+      "sha256": "9eaf145de09d61572b5180601e5fb4bdbc7cda6229316720443ad61bb7238d3f"
+    },
+    {
+      "path": "docs/threat_model.md",
+      "sha256": "4fe361c97a356da7fd7856e290dc80f0e74e7d7b789a7b863d4c20fe971622e9"
+    },
+    {
+      "path": "docs/tracing_reference.rst",
+      "sha256": "567a810c2e474937aa86ebee7750e970f7e7c8be1a6fd78c23362855ba2cf8d1"
+    },
+    {
+      "path": "docs/utilities.rst",
+      "sha256": "5210c03016fa1a78f2b0cc4cc8d54e04992076661e11508b9c06f53d6797983f"
+    },
+    {
+      "path": "docs/web.rst",
+      "sha256": "dd97e3d22916b6a0533f8ffd27b65e29de75843641fce9949cc27ba7667bf7c8"
+    },
+    {
+      "path": "docs/web_advanced.rst",
+      "sha256": "322567f8e45b1974fbe14f27f46d0d119bb1d857fd9ae1064025d2369f57bacb"
+    },
+    {
+      "path": "docs/web_lowlevel.rst",
+      "sha256": "f724fc9faaa06e14be3efc6d65f1896ac7868a4374108bcd059b2bfe755bec7a"
+    },
+    {
+      "path": "docs/web_quickstart.rst",
+      "sha256": "8392877a8575fdc6aadeb86a063cda1a966dde09b796ef3c537ec8d08f62b448"
+    },
+    {
+      "path": "docs/web_reference.rst",
+      "sha256": "671fabf6ea89e727bc5f5399535d52928607d9de4d39a471310d3cb32dd80b92"
+    },
+    {
+      "path": "docs/websocket_utilities.rst",
+      "sha256": "51b677a6ad1635a194d3e4412f91dfc8410e804f42b354721b53d5722c935dd5"
+    },
+    {
+      "path": "docs/whats_new_1_1.rst",
+      "sha256": "5e2b856cf25ec31f9ede8412b365be28c3310f07f94ce3150f426ccac775eeb9"
+    },
+    {
+      "path": "docs/whats_new_3_0.rst",
+      "sha256": "ad7cef26c46756cead1afb1a9d583588f594ea2dbeb55721b4cb1d6d3d4aa1c8"
+    },
+    {
+      "path": "examples/background_tasks.py",
+      "sha256": "3324f84f06e09ab5146321e69cb0377afd4d50264510a84677950b63daef511d"
+    },
+    {
+      "path": "examples/basic_auth_middleware.py",
+      "sha256": "b72779e189c75484cbf630d3a14f4c19c2d0f66452ca9592c90ea4292feb6c86"
+    },
+    {
+      "path": "examples/cli_app.py",
+      "sha256": "337cba7fefae7d0adce2a1694288cdc8a784d1f528069633636ac87d1e9b32b0"
+    },
+    {
+      "path": "examples/client_auth.py",
+      "sha256": "8391ea72ec5b7c38bb584b6febd33b85185be4b12139faf17f03f160bf392570"
+    },
+    {
+      "path": "examples/client_json.py",
+      "sha256": "e248ee1ae73b98fd1b44f77bea51fa2c2f2fcc5b372d752c5a38cf23dbd6c598"
+    },
+    {
+      "path": "examples/client_ws.py",
+      "sha256": "dc4dc3432fc5b129e3ba7a0edbe819d94ec79be90d19179a4ad58bd1d1d71c7f"
+    },
+    {
+      "path": "examples/combined_middleware.py",
+      "sha256": "56b0a4184b32b83826e5d75822d8121192b7a46597f65a3cde15ec869569357e"
+    },
+    {
+      "path": "examples/curl.py",
+      "sha256": "7c6915fa11fabe1cebd06094b5e54dff5892c4b6cf39b579dbcc0b3bb18fded1"
+    },
+    {
+      "path": "examples/digest_auth_qop_auth.py",
+      "sha256": "02bd58bd5a0fbc2608f7578881fd50fd512188380ed0cc819e8e1a223e2c9cb0"
+    },
+    {
+      "path": "examples/fake_server.py",
+      "sha256": "0df713084c9e4102870ec16b49ed07ee7381207e0c2c8e63ecac0c958faf660a"
+    },
+    {
+      "path": "examples/logging_middleware.py",
+      "sha256": "0bc10289895176cba50c1ab4d58d61a3a2bacb795b1593c378ef16fdcb4a7374"
+    },
+    {
+      "path": "examples/lowlevel_srv.py",
+      "sha256": "25a3ea81802dc3f017ad1729c23643b094acdb393f33fad2448f8e34b1960807"
+    },
+    {
+      "path": "examples/retry_middleware.py",
+      "sha256": "afc19ee9005d75513fc824db5f728647087bad68abd911a9525814f97c3dde01"
+    },
+    {
+      "path": "examples/server_simple.py",
+      "sha256": "8aed633ebe94f1586e6bf5c2ad275509d5dcccf301befed95ec51e90e0d0b8cd"
+    },
+    {
+      "path": "examples/static_files.py",
+      "sha256": "c59f49c210fe352501acb87b5c33448fd379e7d57ec376def54e29505f74b0ee"
+    },
+    {
+      "path": "examples/token_refresh_middleware.py",
+      "sha256": "05e9193defb2effa56737fd54008d136bee26463fc41f67d7049703f8de9030a"
+    },
+    {
+      "path": "examples/web_classview.py",
+      "sha256": "43cb9b451e39df1a0f978ef6024ea3c9d8cb735b62e84af0ab8f377a0ad2db9d"
+    },
+    {
+      "path": "examples/web_cookies.py",
+      "sha256": "ffe5340f2c13e44b4f31a9aa0365c111b64a5da48d55208a92e658487344f170"
+    },
+    {
+      "path": "examples/web_rewrite_headers_middleware.py",
+      "sha256": "62cd7832d90a2844feaa6a21c3c31f95558dd2209b35f9b916e5a254ce5383e5"
+    },
+    {
+      "path": "examples/web_srv.py",
+      "sha256": "28c6ca3b07cc2aa0fc7e722b1ba69cee5f2b4fde12ec2daadf2a648c0dd4abe6"
+    },
+    {
+      "path": "examples/web_srv_route_deco.py",
+      "sha256": "9dd03b105b7bbe44b7283d836c7f0bebf930ec7a214365bd80685a32dd400f86"
+    },
+    {
+      "path": "examples/web_srv_route_table.py",
+      "sha256": "b1137d69eeff8873dd1a2cf63706c1b59f5b37c5a7ea97f2059f5df60f48ea14"
+    },
+    {
+      "path": "examples/web_ws.py",
+      "sha256": "8f1e5aee35a1d26d41a360c0e5e7a1642a85f86f377114a1bc4116147d80dcfa"
+    },
+    {
+      "path": "tests/autobahn/client/client.py",
+      "sha256": "8d36a48bc650b882b7b7e41026439a383f60a8866c4d1cd3b2759e999cedb318"
+    },
+    {
+      "path": "tests/autobahn/server/server.py",
+      "sha256": "c57e5d5a4c7316237544f58f924a37057d090fa76ea72eac7eb2c933ebbda99c"
+    },
+    {
+      "path": "tests/autobahn/test_autobahn.py",
+      "sha256": "40c755fb2d583774772c6bd575851b9a238f24ffd90544c805dea096973d630c"
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "d42c6f36437619818615e6cee8e1200ad8d827786289cc8482cfb960913ffe83"
+    },
+    {
+      "path": "tests/isolated/check_for_client_response_leak.py",
+      "sha256": "704a4b7ab6bc02e7db4ac15f537bb19cfed9cb5ce6e162bb7b6121c580e3062b"
+    },
+    {
+      "path": "tests/isolated/check_for_request_leak.py",
+      "sha256": "ce019bfb9327b6f7af7d60678d3b5de0a6bf0b711e4e739a77722fbfe9f58265"
+    },
+    {
+      "path": "tests/test_base_protocol.py",
+      "sha256": "b56911d317037afee42a66390134dcc7a9a31726aa4c4871a5ce4fc2d47da40c"
+    },
+    {
+      "path": "tests/test_benchmarks_client.py",
+      "sha256": "ceb5a623c14b55367d487240b2e2f939a898f77dd3b69051ada6b8aa25df38a7"
+    },
+    {
+      "path": "tests/test_benchmarks_client_request.py",
+      "sha256": "e7fa7aa03751cdd9f896559998b5ff15fc75e7b4184b0f326b5fde4abfd9a181"
+    },
+    {
+      "path": "tests/test_benchmarks_client_ws.py",
+      "sha256": "ebf1e4d536e2d41e82fd7bcfab68b2f6875f8f0d44da0d01a825c596aaee4e0b"
+    },
+    {
+      "path": "tests/test_benchmarks_cookiejar.py",
+      "sha256": "5e2e4e57782d3ef518aa70c8e8e204e8decf4656ffe765ecee4bafb3cbbb36d1"
+    },
+    {
+      "path": "tests/test_benchmarks_http_websocket.py",
+      "sha256": "218aa8f3dd20ba422d6655430503e6d7dc19fbcec8fbe8f18030e6bc9bddf2f3"
+    },
+    {
+      "path": "tests/test_benchmarks_http_writer.py",
+      "sha256": "d2b02210c963e14c9caa7fb65f24358edad4cfe354076bc8d181cd342a4fba6d"
+    },
+    {
+      "path": "tests/test_benchmarks_web_fileresponse.py",
+      "sha256": "afe05c1516ae90bad5826319b089c4a6609ded617bda85d6f7835c1fae398f78"
+    },
+    {
+      "path": "tests/test_benchmarks_web_middleware.py",
+      "sha256": "7b731a0e965f9a04c188081c37856e69f961c75db9801d6c7c51daf19cf46f12"
+    },
+    {
+      "path": "tests/test_benchmarks_web_request.py",
+      "sha256": "cbd3e207c984e13d4042e38abf48f096a9d645640f60ed5dff07ffd2a8872cfb"
+    },
+    {
+      "path": "tests/test_benchmarks_web_response.py",
+      "sha256": "c40a5375d769ce34d181f38dd0e81c2302a545f41c444d8143355690ff2f4800"
+    },
+    {
+      "path": "tests/test_benchmarks_web_urldispatcher.py",
+      "sha256": "3ed15d343ef486c554e2915fb888faf9c4e854d0bed8e85b54d7a3ae2d8feb9d"
+    },
+    {
+      "path": "tests/test_circular_imports.py",
+      "sha256": "1294a30035f7a0b5d0eb14d9530f69beda42a5315d786f166ad50c7a74212345"
+    },
+    {
+      "path": "tests/test_classbasedview.py",
+      "sha256": "6792c09e9f4deefed990938b9bbb6755f0a825ad2e1dbbe6d702b50565477e9a"
+    },
+    {
+      "path": "tests/test_client_connection.py",
+      "sha256": "0c6b66a04bca89728c1667afa25a7bb73ea037643aa9f5de388e59e6df9f0cdd"
+    },
+    {
+      "path": "tests/test_client_exceptions.py",
+      "sha256": "71144a3e70a8a888d5405649eccf2a906f06d5a3f8c1ebb915ea29110ff7501d"
+    },
+    {
+      "path": "tests/test_client_fingerprint.py",
+      "sha256": "727089e91e2cb062c26c3c2576997cafc61da7ce670ccbf79662fe95066ef3a4"
+    },
+    {
+      "path": "tests/test_client_functional.py",
+      "sha256": "6f8fee88673f1b64ddfb7ffd69c760551f3289eab42bce2f415792930da7210b"
+    },
+    {
+      "path": "tests/test_client_middleware.py",
+      "sha256": "ed6700045e8cfe1e8f4f977bfe9165a655ecc26d90d4a1a6b4d9a028f920418a"
+    },
+    {
+      "path": "tests/test_client_middleware_digest_auth.py",
+      "sha256": "95311e02d5ee033b01e90c4612307d7b92dd10c0fe3901b44f5e04b9d8583328"
+    },
+    {
+      "path": "tests/test_client_proto.py",
+      "sha256": "de5993e3c7a6d7c67eece4bcf6354e151702c20b1384fabf6bc42bc6d77178ce"
+    },
+    {
+      "path": "tests/test_client_request.py",
+      "sha256": "c85ad117be2d949329d1788dd3db01bf527043bcb26cf18580ce3bf8e9ac30eb"
+    },
+    {
+      "path": "tests/test_client_response.py",
+      "sha256": "81e41ffb83d1818a3b4822fbb35918f53f9a258665623dfebfb92d80dfc204e5"
+    },
+    {
+      "path": "tests/test_client_session.py",
+      "sha256": "b94c1e4264c70fa0859b87698a251e947b71c61bb1732ac44fef3a6740e1ea71"
+    },
+    {
+      "path": "tests/test_client_ws.py",
+      "sha256": "8ff4d5a759c7147328369dbb3dc4e51ef60b2e671104bb8d5d05e93b9ad16595"
+    },
+    {
+      "path": "tests/test_client_ws_functional.py",
+      "sha256": "07caf2b2e6608954b949fde3b40b598bc3ae0b418a064b6b3624f9022aa7b462"
+    },
+    {
+      "path": "tests/test_compression_utils.py",
+      "sha256": "8d72c7f68ba329e76a37225414b24262367833e076b429eba11e23c67a40702e"
+    },
+    {
+      "path": "tests/test_connector.py",
+      "sha256": "42e400faae56a703590110b7d44f11c8ad632006e410d16309398b2a44f1e847"
+    },
+    {
+      "path": "tests/test_cookie_helpers.py",
+      "sha256": "d166f994ed49050225aed74fa5e6db38b944af616c8c6370ce793db523569209"
+    },
+    {
+      "path": "tests/test_cookiejar.py",
+      "sha256": "457fdf560a5e249fbf442e4781857765af50cff16a50ba4be3cc724e940fb3f9"
+    },
+    {
+      "path": "tests/test_flowcontrol_streams.py",
+      "sha256": "a9f3bb2cb20c3938b8e46f76dd5a00c27a5fbe4381431be0481181a6a05e0445"
+    },
+    {
+      "path": "tests/test_formdata.py",
+      "sha256": "39365b3a8417d24f60a246800615e2330c727d532b64388d1076d871bc92efe9"
+    },
+    {
+      "path": "tests/test_helpers.py",
+      "sha256": "37c30794ac090368dfd2d37e08e5348734f775792f90c4f4130adfb739007399"
+    },
+    {
+      "path": "tests/test_http_exceptions.py",
+      "sha256": "d2e8236f08832c03c98bf523e57ffe4453b977396b8b0b8c59908b9ce4de4df7"
+    },
+    {
+      "path": "tests/test_http_parser.py",
+      "sha256": "53521ee7ef3cbcc3bafc8ea98b68dda9f2319c2681bd74ed846479d4ec128146"
+    },
+    {
+      "path": "tests/test_http_writer.py",
+      "sha256": "8805b9283ecbd9f36f47c772f55e68cdec812a274549b8f941b917c9cbb45880"
+    },
+    {
+      "path": "tests/test_imports.py",
+      "sha256": "7c2463e506eefb3397f2e4c695be233982ed3d0b2b7be4399e846ed375e3fb9b"
+    },
+    {
+      "path": "tests/test_leaks.py",
+      "sha256": "50f29adeaae4c2cfc81b70b75f9c714c6fd22278560aa5fa7e5352f0db94b345"
+    },
+    {
+      "path": "tests/test_loop.py",
+      "sha256": "cc84d1c599da9bfb0a0c5f5466d34cee6dbff05344bba2ceb7cce099567d8481"
+    },
+    {
+      "path": "tests/test_multipart.py",
+      "sha256": "c807de6d2fc8ed66e137c488284ed3627b9ad511e821f19fd537b668223bcfbc"
+    },
+    {
+      "path": "tests/test_multipart_helpers.py",
+      "sha256": "fb09908201e3fd38d03ff3199fa392cc59c8a4195971f5f2070cc0f704bab6b3"
+    },
+    {
+      "path": "tests/test_payload.py",
+      "sha256": "c71e3cb7be84b2f1f68ea544c7352319451a2b63899000abb12ea4df9f2f1354"
+    },
+    {
+      "path": "tests/test_proxy.py",
+      "sha256": "6aad1c1d176978fde8abf68648a9339d13a960d9b674c88e93700da19561dcaf"
+    },
+    {
+      "path": "tests/test_proxy_functional.py",
+      "sha256": "28511fbf48febc2ae8e0bd75859cbc081372f8f3077b2bf795f5be359c2e3af9"
+    },
+    {
+      "path": "tests/test_pytest_plugin.py",
+      "sha256": "66e443f0e0aa9e2ed6b3cf67dd1e7e1a7940d344c6ea366474a569764d2cf183"
+    },
+    {
+      "path": "tests/test_resolver.py",
+      "sha256": "322694395bd99250afbc3572fc29d11700c95f2aa93380f0ea7b068740bc4b4d"
+    },
+    {
+      "path": "tests/test_route_def.py",
+      "sha256": "0d285f55ff605cac746f41c865c4859be2644a9197eeaed4d44930a9b19c500c"
+    },
+    {
+      "path": "tests/test_run_app.py",
+      "sha256": "d2a64e7683c980511f0068115952bac4dcc1664fa6fcfaf18d748f348a00536b"
+    },
+    {
+      "path": "tests/test_streams.py",
+      "sha256": "abae0ba388df2aeea55fd17abc66f12296cbb3c5bde9beb1ab3b8c6697249278"
+    },
+    {
+      "path": "tests/test_tcp_helpers.py",
+      "sha256": "d5aec786cb11e65944801cc553d9ea53c17198f71c0d66e03dc246e039045acd"
+    },
+    {
+      "path": "tests/test_test_utils.py",
+      "sha256": "bc77ba18be73769f80ff9b217a328d482a5ea0569e366d1ae5dfa088138b399b"
+    },
+    {
+      "path": "tests/test_tracing.py",
+      "sha256": "860b8a85eab90e8fbcfb1c8769cd1b9017788abdbdb93dfcd399ee870b07d83f"
+    },
+    {
+      "path": "tests/test_urldispatch.py",
+      "sha256": "eafb5459112d711dc2a8d2ad564f7eda3a228762e5f896945c8fa18f8ce91267"
+    },
+    {
+      "path": "tests/test_web_app.py",
+      "sha256": "27a0b4850da07ba67b86cf45c6bf6d664e10978596799a4307ea5f3dbd7c22a6"
+    },
+    {
+      "path": "tests/test_web_cli.py",
+      "sha256": "ea6a8e91eb9d426a309f049611a758185521225ee3b962c6ec1122ba988a371e"
+    },
+    {
+      "path": "tests/test_web_exceptions.py",
+      "sha256": "4aa8e462688cf064fa5e85f02d4e5bcff9ceb4ecafb011dd333d70c44c6d9100"
+    },
+    {
+      "path": "tests/test_web_functional.py",
+      "sha256": "eafbd7ee3c3ef3af34d8a388b7161f043e0414e5060b43a06d904744b6b1826c"
+    },
+    {
+      "path": "tests/test_web_log.py",
+      "sha256": "c0a85f4dfbb536b6e06e6d928880f05dbb6fb8ea81c23587f157784c08d5bdd2"
+    },
+    {
+      "path": "tests/test_web_middleware.py",
+      "sha256": "ae1d1d9164dc6fb777340458df1f9475869cbc5068864b63f181b09e631cdde6"
+    },
+    {
+      "path": "tests/test_web_protocol.py",
+      "sha256": "75825bc0fbed27323e7c320b82ce2df00a5a79200bebe7e924a9c0e16232a8d8"
+    },
+    {
+      "path": "tests/test_web_request.py",
+      "sha256": "ef9fd3bde17291aefdb2020d59a0077a6e2a896d645418943f74ec0c54efe3a0"
+    },
+    {
+      "path": "tests/test_web_request_handler.py",
+      "sha256": "06847913b67917276f0bc2748c23fc88cd20b1de65e7311b636e8cfa85cfc770"
+    },
+    {
+      "path": "tests/test_web_response.py",
+      "sha256": "5d9f21411c35ebf37888da825c66e474ff9567173b67670fd476a12d49982be7"
+    },
+    {
+      "path": "tests/test_web_runner.py",
+      "sha256": "9ed2982fd71922e1a02223db96a7bac47d7d088279269236343ef3d5f7876570"
+    },
+    {
+      "path": "tests/test_web_sendfile.py",
+      "sha256": "0c359ff22469b941d29d72dc88742c9640435fb53e223dca0036bea1e2ffcf95"
+    },
+    {
+      "path": "tests/test_web_sendfile_functional.py",
+      "sha256": "477ad843be2c48607ac7ec022ad657c0560fc0935fcc58ecbddc84d28e877e98"
+    },
+    {
+      "path": "tests/test_web_server.py",
+      "sha256": "ed9768a12414f5cf6ec7e7c9085748c1b0ec6ac365917c24d598d3df263bf26b"
+    },
+    {
+      "path": "tests/test_web_urldispatcher.py",
+      "sha256": "ce87a880cf1500e716e8ed5012305b97df9cb80801cac8b84a52c280babd7ef5"
+    },
+    {
+      "path": "tests/test_web_websocket.py",
+      "sha256": "fc70af2409d8db77e5d44af970caa4f4074a171a8c869425a9729f38282b92bc"
+    },
+    {
+      "path": "tests/test_web_websocket_functional.py",
+      "sha256": "9c884911b95a1cedff962034fe5a4925036b0217940e82814bfe4a9bb793ade0"
+    },
+    {
+      "path": "tests/test_websocket_data_queue.py",
+      "sha256": "8a5bb5f5b3f9ace4c51e23a6a7f14ab8df732059fc5c72446064e13129264634"
+    },
+    {
+      "path": "tests/test_websocket_handshake.py",
+      "sha256": "99c1b45ff9b8f7cfc58b80a43844a303e25a1760735d41b5b6c925f9cb34047f"
+    },
+    {
+      "path": "tests/test_websocket_parser.py",
+      "sha256": "52169d8c57f445e2a392b6f53fbf838af7f56bd0ef5707e48b3ca4607545ab6d"
+    },
+    {
+      "path": "tests/test_websocket_writer.py",
+      "sha256": "afdab7211e8e9ca42223cd9e74876e96eda50b8ddb349be31aad8abedbd75fac"
+    },
+    {
+      "path": "tests/test_worker.py",
+      "sha256": "21c699e112792a8e523cd183b2a996a5f93808ad8a8b86c8ba7f3498d519fa1c"
+    },
+    {
+      "path": "tools/check_changes.py",
+      "sha256": "00f73214d3e0d19b836335fe8349c374a114906f305f9f9ce18f431375f9fbed"
+    },
+    {
+      "path": "tools/check_sum.py",
+      "sha256": "255ea2d5bcb02d6cebe8628d05118138bc4129936a6205386e85a7de5ec58de7"
+    },
+    {
+      "path": "tools/cleanup_changes.py",
+      "sha256": "4197fcae9a418a4d772e8690e727bc91a256b3b42842bc57ef547aab3ce22f99"
+    },
+    {
+      "path": "tools/gen.py",
+      "sha256": "b3a79dac016fe1a618fd2e1d5a708ca9c632df6f2427e79c46666488304311dd"
+    },
+    {
+      "path": "README.rst",
+      "sha256": "8ef62ac4ad3b54aa288f3da076ba28b9294601f681b6b192670f11b697f407f1"
+    },
+    {
+      "path": "CHANGES.rst",
+      "sha256": "1638b9a9caa31f7dea1e0b2feae485a19e07b90170b8133d538e5863c771a7ea"
+    }
+  ]
+}

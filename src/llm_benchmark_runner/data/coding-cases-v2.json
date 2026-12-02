@@ -1,0 +1,9 @@
+{
+  "version": "aiohttp-maintenance-v2.1",
+  "provenance": "Authored maintenance exercises for an application using aiohttp. The pinned aiohttp client/server source supplies earlier reference material. The exercise files and requirements are composed, not upstream incidents.",
+  "cases": {
+    "patch": "In our application, async def fetch_blob(session, url): returns await (await session.get(url)).read(). A failed HTTP status currently returns an error page as application data. Write a small Python patch for fetch_blob. Reject unsuccessful HTTP status, release the response on every exit, preserve the caller-owned session, and keep returning bytes on success. Give the replacement function and one sentence explaining its cleanup behavior.",
+    "test": "Import deliver from our application module webhook_sender. It publishes webhooks with async def deliver(session, url, body). The contract is one POST with json=body, await the response body before returning its bytes, and close only the response. Write an asynchronous regression test for this contract using a local fake context manager. It must detect a second POST and failure to exit the response context. Show executable Python test code without requiring network access.",
+    "diagnosis": "Our aiohttp proxy has ClientSession(connector=TCPConnector(limit=2)). Two upstream requests return stream bodies. When callers cancel during streaming, our wrapper drops the response without closing it. Subsequent requests to the same endpoint wait for a connection; DNS and upstream latency look normal. Explain the likely cause and propose the smallest lifecycle correction and a test that distinguishes it from a slow upstream. State what the observations cannot establish."
+  }
+}

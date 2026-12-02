@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local LLM Benchmark Runner result",
+  "type": "object",
+  "required": ["schema_version", "status", "settings", "planned_timed_requests", "completed_timed_requests", "cache_evidence", "last_error", "missing_batches", "rows"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "status": {"enum": ["complete", "partial"]},
+    "settings": {
+      "type": "object",
+      "required": ["protocol", "model", "mode", "adapter", "prompt_format", "workload", "trace", "tokenizer_sha256", "concurrency", "depths", "followup_tokens", "output_tokens", "repeats"]
+    },
+    "planned_timed_requests": {"type": "integer", "minimum": 1},
+    "completed_timed_requests": {"type": "integer", "minimum": 0},
+    "cache_evidence": {"type": "array", "items": {"type": "string"}},
+    "last_error": {"type": ["string", "null"]},
+    "missing_batches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["concurrency", "history_tokens", "repeat"],
+        "properties": {
+          "concurrency": {"type": "integer", "minimum": 1},
+          "history_tokens": {"type": "integer", "minimum": 0},
+          "repeat": {"enum": [1, 2]}
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["concurrency", "history_tokens", "mean_cached_tokens", "mean_replayed_history_tokens", "max_first_token_seconds", "prefill_tokens_per_second", "decode_tokens_per_second", "repeats"],
+        "properties": {
+          "concurrency": {"type": "integer", "minimum": 1},
+          "history_tokens": {"type": "integer", "minimum": 0},
+          "mean_cached_tokens": {"type": ["number", "null"], "minimum": 0},
+          "mean_replayed_history_tokens": {"type": ["number", "null"], "minimum": 0},
+          "max_first_token_seconds": {"type": ["number", "null"], "minimum": 0},
+          "prefill_tokens_per_second": {"$ref": "#/$defs/rate"},
+          "decode_tokens_per_second": {"$ref": "#/$defs/rate"},
+          "repeats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["repeat", "pp_tps", "tg_tps", "cache_metrics", "requests"],
+              "properties": {
+                "repeat": {"enum": [1, 2]},
+                "pp_tps": {"type": "number", "exclusiveMinimum": 0},
+                "tg_tps": {"type": "number", "exclusiveMinimum": 0},
+                "cache_metrics": {"type": ["object", "null"]},
+                "requests": {"type": "array", "items": {"$ref": "#/$defs/request"}}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rate": {
+      "type": ["object", "null"],
+      "required": ["mean", "stddev"],
+      "properties": {
+        "mean": {"type": "number", "exclusiveMinimum": 0},
+        "stddev": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "request": {
+      "type": "object",
+      "required": ["lane", "request_sha256", "prompt_tokens", "output_tokens", "cached_tokens", "computed_prompt_tokens", "replayed_history_tokens", "tokens_credited_for_prefill", "cache_evidence", "finish_reason", "request_start_seconds_from_batch", "first_token_seconds", "stream_end_seconds", "pp_tps", "tg_tps", "server_timings"],
+      "properties": {
+        "lane": {"type": "integer", "minimum": 1},
+        "request_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "prompt_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"const": 256},
+        "cached_tokens": {"type": "integer", "minimum": 0},
+        "computed_prompt_tokens": {"type": "integer", "minimum": 0},
+        "replayed_history_tokens": {"type": "integer", "minimum": 0},
+        "tokens_credited_for_prefill": {"type": "integer", "minimum": 1},
+        "cache_evidence": {"type": "string"},
+        "finish_reason": {"type": ["string", "null"]},
+        "request_start_seconds_from_batch": {"type": "number", "minimum": 0},
+        "first_token_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "stream_end_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "pp_tps": {"type": "number", "exclusiveMinimum": 0},
+        "tg_tps": {"type": "number", "exclusiveMinimum": 0},
+        "server_timings": {"type": ["object", "null"]}
+      }
+    }
+  }
+}

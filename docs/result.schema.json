@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local LLM Benchmark Runner result",
+  "oneOf": [
+    {
+      "$ref": "result-v1.schema.json"
+    },
+    {
+      "$ref": "result-v2.schema.json"
+    }
+  ]
+}
