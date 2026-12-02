@@ -2,8 +2,6 @@
 
 Measure prompt processing and token generation on a prestarted OpenAI-compatible raw Completions server. Browse published results at [local-llm-benchmarks.dev](https://local-llm-benchmarks.dev).
 
-The runner sends requests and saves local results. It does not start, reconfigure or stop servers, or publish results to the website.
-
 ## Setup
 
 You need Python 3.11+, `uv`, the exact served model ID from `GET /v1/models`, its `tokenizer.json`, and a supported cache adapter. Coding workloads also need a [renderer profile](docs/coding.md#renderer-profile): the model's template, independent reference token IDs, explicit sampling/thinking settings and output budget.
@@ -14,7 +12,7 @@ curl http://127.0.0.1:8000/v1/models
 uv run llm-benchmark-runner --help
 ```
 
-Choose the adapter for your server: `llama-cpp`, `vllm`, `gufo`, `dwarfstar`, `radiance`, `affinity`, `maya`, `maya-glm`, `strix` or `loom`. A chat endpoint alone is insufficient. [Adapter and cache requirements](docs/method.md#choose-a-server-and-profile)
+Choose the adapter for your server: `llama-cpp`, `vllm`, `gufo`, `dwarfstar`, `radiance`, `affinity`, `maya`, `maya-glm`, `strix` or `loom`. [Adapter and cache requirements](docs/method.md#choose-a-server-and-profile)
 
 ## Run
 
@@ -34,7 +32,7 @@ uv run llm-benchmark-runner report runs/coding --format json
 - `--workload coding-append-2k-v2` fixes the new prompt section to 2,048 tokens. Both workloads default to history targets 0–65,536 in 8,192-token steps and two repeats.
 - `--depths`, `--repeats`, `--concurrency` and `--max-output-tokens` set the intended scope. `--concurrency standard` selects C1/C4/C8/C16. For larger histories, use a [finite source pack](docs/coding.md#larger-context-packs).
 - Sampling and thinking come from the renderer profile. An explicit `--top-k` overrides its top-k. All emitted reasoning counts toward the output budget and measured generation.
-- `--mode` labels the server's existing mode; it does not enable speculative decoding. Compare modes with the same model, workload, renderer, scope and sampling.
+- Use `--mode` to label the server configuration. Compare modes with the same model, workload, renderer, scope and sampling.
 
 ## Read or resume a run
 
@@ -48,4 +46,4 @@ Runs contain prompts, generated text, endpoint receipts and local paths. Review 
 
 Use explicit `--workload standard` or `--workload speculative-production` to reproduce fixed-length raw-trace measurements. `legacy-standard` and `legacy-speculative-production` are aliases. [Legacy method](docs/method.md)
 
-Campaign software can call this CLI using optional [readiness, progress and endpoint-identity controls](docs/automation.md). The standalone runner remains independent of any fleet, launcher or website.
+[Automation options](docs/automation.md) cover readiness checks, progress events and endpoint identities.
