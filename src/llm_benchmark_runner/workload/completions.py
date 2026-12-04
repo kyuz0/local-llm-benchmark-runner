@@ -215,12 +215,14 @@ async def qualify_token_prompts(
     except OSError as error:
         raise BenchmarkError(f"cannot read Completion prompt corpus: {error}") from error
     corpus_tokens = tokenizer.encode(source)
-    if len(corpus_tokens) < 512:
+    if len(corpus_tokens) < 4352:
         raise BenchmarkError("Completion prompt corpus is too small for qualification")
     overheads: list[int] = []
     evidence: list[dict[str, Any]] = []
-    for index, count in enumerate((128, 256)):
-        tokens = corpus_tokens[index * 256 : index * 256 + count]
+    for index, count in enumerate((2048, 2304)):
+        tokens = corpus_tokens[index * 2048 : index * 2048 + count]
+        if len(tokens) != count:
+            raise BenchmarkError("qualification corpus cannot supply the required non-tiny probes")
         prompt = CompletionFixtureFactory._prompt(
             tokens, expected_server_tokens=count
         )
@@ -255,7 +257,7 @@ async def qualify_token_prompts(
             f"Completion token-array overhead is not fixed: {overheads}"
         )
     return {
-        "status": "passed",
+        "status": "passed", "calibration_version": 2,
         "prompt_format": prompt_format,
         "prompt_overhead": overheads[0],
         "probes": evidence,

@@ -282,6 +282,8 @@ def select_pack(root, manifest_path):
 
 class CodingFactory:
     def __init__(self, tokenizer, settings, overhead, extra, pack=PACK):
+        if settings.get("workload") != EXACT:
+            raise BenchmarkError("Variable-length coding follow-ups are retired; use coding-append-2k-v2.")
         self.renderer = Renderer(settings["renderer"], tokenizer)
         self.settings = settings
         self.overhead = overhead
@@ -302,10 +304,6 @@ class CodingFactory:
             "content": f"Session {nonce}. You are helping maintain a Python application that uses aiohttp.",
         }
         question = {"role": "user", "content": CASES["cases"][case]}
-        exact = self.settings["workload"] == EXACT
-        if not depth and not exact:
-            final = self.renderer.ids([system, question], generate=True)
-            return CompletionFixture(identity, 0, None, self._prompt(final))
         blocks = self.pack.blocks
 
         def messages(material):
@@ -358,16 +356,12 @@ class CodingFactory:
 
         # Choose whole source excerpts. The natural history bin can be slightly below target.
         def split(prefix, final):
-            return len(final) - 2048 if exact else len(prefix)
+            return len(final) - 2048
 
         def actual_size(n):
             history = messages("\n".join(blocks[:n]))
-            ids = (
-                self.renderer.ids(history + [question], generate=True)
-                if exact
-                else self.renderer.ids(history, generate=False)
-            )
-            return len(ids) + self.overhead - (2048 if exact else 0)
+            ids = self.renderer.ids(history + [question], generate=True)
+            return len(ids) + self.overhead - 2048
 
         base = actual_size(0)
         ends = self.block_ends

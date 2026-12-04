@@ -139,7 +139,7 @@ def report(directory: Path) -> dict:
         require(
             qualification["status"] == "passed" and type(overhead) is int and overhead >= 0
             and [(p["local_tokens"], p["server_tokens"]) for p in qualification["probes"]]
-            == [(128, 128 + overhead), (256, 256 + overhead)],
+            == [(n, n + overhead) for n in ((2048, 2304) if qualification.get("calibration_version") == 2 else (128, 256))],
             "endpoint qualification is inconsistent",
         )
     seen: set[str] = set()

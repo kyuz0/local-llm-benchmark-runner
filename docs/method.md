@@ -1,6 +1,6 @@
 # Fixed-length raw trace workloads
 
-This page describes schema v1 and the legacy profiles. The current default measures [model-rendered coding turns](coding.md).
+This page describes schema v1 and the legacy profiles. The default `standard` uses the fixed2K/256contract below. The explicitly selected [rendered Python workload](coding.md) uses fixed2K input and defaults to256generated tokens.
 
 Each client gets a prompt made from a recorded coding-agent session. It contains source code, patches, commands, and terminal output. The runner uses the selected model's tokenizer. It sends token IDs by default. With `--prompt-format text`, it checks that decoding and encoding the text gives exactly the same IDs. Raw Completions send the prompt without adding a chat template.
 
@@ -10,7 +10,7 @@ With multiple clients, the runner waits until every history request finishes bef
 
 ## Choose a server and profile
 
-The runner checks the model ID and uses 128- and 256-token requests to find any fixed prompt overhead. A tokenizer that maps text to different tokens can change the workload even if their counts match. Get the tokenizer from the publisher of the exact model or the original model revision the conversion used.
+The runner checks the model ID and uses 2,048- and2,304-token requests to find any fixed prompt overhead. A tokenizer that maps text to different tokens can change the workload even if their counts match. Get the tokenizer from the publisher of the exact model or the original model revision the conversion used.
 
 The server must support streaming and return final usage for the full prompt and generated output. The standard profile uses temperature 0 and requests `ignore_eos=true`. The run requires exactly 256 output tokens, counted by the server. A generated token can have no visible text. The server's finish reason is recorded, while the token count determines whether the output length is correct.
 

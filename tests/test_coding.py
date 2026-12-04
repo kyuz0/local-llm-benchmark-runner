@@ -62,7 +62,7 @@ def inputs(tmp):
 def test_renderer_evidence_and_fixture_shapes(tmp_path):
     tok, tokenizer, p, raw = inputs(tmp_path)
     profile = load_profile(p, "fixture-model", tokenizer, raw["tokenizer_sha256"])
-    for style in ("coding-turn-v2", "coding-append-2k-v2"):
+    for style in ("coding-append-2k-v2",):
         factory = CodingFactory(tokenizer, {"renderer": profile, "workload": style}, 0, 0)
         for case in ("patch", "test", "diagnosis"):
             cold = factory.fixture(identity="same-nonce", depth=0, case=case)
@@ -104,7 +104,7 @@ def test_custom_context_digest_capacity_and_duplicate_rejection(tmp_path):
     _, tok, p, raw = inputs(tmp_path)
     profile = load_profile(p, "fixture-model", tok, raw["tokenizer_sha256"])
     with pytest.raises(BenchmarkError, match="distinct source cannot supply"):
-        CodingFactory(tok, {"renderer": profile, "workload": "coding-turn-v2"}, 0, 0, pack).fixture(
+        CodingFactory(tok, {"renderer": profile, "workload": "coding-append-2k-v2"}, 0, 0, pack).fixture(
             identity="x", depth=262144, case="patch"
         )
     src.write_text("changed")
@@ -197,12 +197,14 @@ async def roundtrip(tmp):
     async def completions(request):
         p = await request.json()
         ids = tuple(tokenizer.encode(p["prompt"]) if isinstance(p["prompt"], str) else p["prompt"])
+        assert len(ids) >= 2048  # Includes calibration, priming and excluded warm-ups.
         if not p["stream"]:
             primed.add(ids)
             return web.json_response(
                 {"usage": {"prompt_tokens": len(ids), "completion_tokens": p["max_tokens"]}}
             )
-        assert p["ignore_eos"] is False and p["temperature"] == 0.8 and p["stop"] == ["<end>"]
+        assert p["ignore_eos"] is True and p["temperature"] == 0.8 and "stop" not in p
+        assert p["max_tokens"] == 256 and len(ids) >= 2048
         if fail_once[0] and len(seen) == 4:
             fail_once[0] = False
             return web.Response(status=503)
@@ -213,6 +215,7 @@ async def roundtrip(tmp):
             pieces, n = [("short answer",)], 1
         if gufo_dialect:
             pieces, n = [(text,) for text in gufo_dialect], 12
+        n = p["max_tokens"]
         seen.append(n)
         res = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
         await res.prepare(request)
@@ -243,6 +246,7 @@ async def roundtrip(tmp):
         await web.TCPSite(server, "127.0.0.1", 0).start()
         out = tmp / "run"
         opts = [
+            "--workload", "coding-append-2k-v2",
             "--model",
             "fixture-model",
             "--tokenizer",
@@ -275,14 +279,17 @@ async def roundtrip(tmp):
         assert code == 0 and json.loads(body)["workload_status"] == "needs-review"
 
         result = read_json(out / "result.json")
-        assert sum(result["decode_basis_counts"].values()) == 4 and result["output_cap_reached_count"] == 0
+        assert sum(result["decode_basis_counts"].values()) == 4 and result["output_cap_reached_count"] == 4
         assert result["schema_version"] == 2 and sum(result["answer_status_counts"].values()) == 4
+        assert result["settings"]["generation_policy"] == "fixed-output"
+        assert all(q["append_tokens"] == 2048 and q["output_tokens"] == 256
+                   for row in result["rows"] for rep in row["repeats"] for q in rep["requests"])
         assert (
             "blank" in result["answer_status_counts"] and "visible-ungraded" in result["answer_status_counts"]
         )
         assert result["rows"][0]["repeats"][0]["requests"][0]["tg_tps"] is None
-        # A high-thinking profile expecting the wrong marker must fail its probe
-        # and preserve its excluded warm-up without collecting any timed samples.
+        # Fixed-output speed evidence does not require a finished coding answer.
+        # Preserve channel telemetry and the independent post-warm-up readiness gate.
         gufo_dialect.extend(
             ["<|message_model|><|content_thinking|>", "Plan.", "<|end_message|>", "Code here."]
         )
@@ -290,6 +297,7 @@ async def roundtrip(tmp):
         raw.update(thinking="high", answer_marker="<answer>")
         write_json(profile, raw)
         base = [
+            "--workload", "coding-append-2k-v2",
             "--model",
             "fixture-model",
             "--tokenizer",
@@ -306,8 +314,8 @@ async def roundtrip(tmp):
             opts[-1],
         ]
         code, body, _ = await cli("probe", *base, cwd=tmp)
-        assert code == 1 and json.loads(body)["status"] == "needs-review"
-        assert json.loads(body)["review_reasons"] == ["no-visible-answer"]
+        assert code == 0 and json.loads(body)["status"] == "passed"
+        assert json.loads(body)["review_reasons"] == []
         review = tmp / "review"
         ready_file = tmp / "ready command.json"
         write_json(ready_file, [sys.executable, "-c", "raise SystemExit(23)"])
@@ -315,11 +323,11 @@ async def roundtrip(tmp):
         events_args = ["--ready-command-file", ready_file, "--progress-file", progress_file]
         code, _, err = await cli("run", *base, "--out", review, *events_args, cwd=tmp)
         assert (
-            code == 1 and "warm-up needs review" in err and not list((review / "batches").glob("c1-d*.json"))
+            code == 1 and "status 23" in err and not list((review / "batches").glob("c1-d*.json"))
         )
         code, body, _ = await cli("report", review, "--format", "json", cwd=tmp)
-        assert code == 1 and json.loads(body)["failed_warmups"]
-        assert "post-warmup-readiness" not in progress_file.read_text()
+        assert code == 1 and json.loads(body)["missing_batches"]
+        assert "post-warmup-readiness" in progress_file.read_text()
         raw["reasoning_spans"] = {
             "start": "<|message_model|><|content_thinking|>",
             "end": "<|end_message|>",
@@ -374,5 +382,5 @@ async def roundtrip(tmp):
         await server.cleanup()
 
 
-def test_coding_resume_and_natural_eos(tmp_path):
+def test_fixed_2k_coding_resume_and_fixed_output(tmp_path):
     asyncio.run(roundtrip(tmp_path))

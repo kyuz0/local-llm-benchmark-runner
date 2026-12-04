@@ -44,7 +44,7 @@ def read_payload(directory, row, settings, repeat, seen, overhead, prime):
         expected["logit_bias"] = {str(i): -100 for i in suppress}
     if not prime:
         expected["stream_options"] = {"include_usage": True}
-    if stops := settings["renderer"]["stop"]:
+    if settings.get("generation_policy") != "fixed-output" and (stops := settings["renderer"]["stop"]):
         expected["stop"] = stops
     check(payload == expected, "saved coding request decoding configuration differs")
     if settings["prompt_format"] == "token-ids":
@@ -96,6 +96,8 @@ def summarize_batch(directory, batch, settings, quals, seen):
             r[k] for k in ("request_start", "first_output", "last_output", "stream_end")
         )
         n = r["completion_tokens"]
+        if settings.get("generation_policy") == "fixed-output":
+            check(n == settings["output_tokens"], "fixed-output count differs from the selected benchmark count")
         check(
             r["usage"]["completion_tokens"] == n
             and r["usage"]["prompt_tokens"] == r["prompt_tokens"]
@@ -196,6 +198,7 @@ def report_coding(directory, settings):
         ]
         check(
             q["goldens"] == expected
+            and (settings.get("generation_policy") != "fixed-output" or q.get("golden_evidence") == "offline")
             and q["prompt_overhead"] == settings["renderer"].get("expected_prompt_overhead", 0),
             "invalid coding renderer qualification",
         )
@@ -287,6 +290,7 @@ def report_coding(directory, settings):
     public = {k: v for k, v in settings.items() if k not in {"endpoint_sha256", "schema_version"}}
     return {
         "schema_version": 2,
+        **({"generation_policy": settings["generation_policy"]} if "generation_policy" in settings else {}),
         "status": "partial" if missing else "complete",
         "settings": public,
         "planned_timed_requests": planned,
@@ -335,7 +339,7 @@ def coding_table(result):
         f"{bases.get('undefined-rate', 0)} had no defined steady decode rate."
     )
     summary.append(
-        f"{result['output_cap_reached_count']} replies reached the output cap. "
+        f"{result['output_cap_reached_count']} replies reached the configured output length. "
         f"Answer status counts {result['answer_status_counts']}."
     )
     if result["last_error"]:

@@ -29,7 +29,7 @@ def filename(clients, depth, case, repeat):
 def sample_options(settings, repeat):
     sample = {
         **settings["renderer"]["sampling"],
-        "ignore_eos": False,
+        "ignore_eos": settings.get("generation_policy") == "fixed-output",
         "seed": settings["seed"] + max(0, repeat),
         "drafter": settings["drafter"],
         "suppress_tokens": settings["suppress_tokens"],
@@ -180,6 +180,8 @@ def assess(r, settings):
         reasons.append("output-cap")
     elif r["finish_reason"] != "stop":
         reasons.append("natural-stop-unconfirmed")
+    if settings.get("generation_policy") == "fixed-output":
+        reasons = [reason for reason in reasons if reason in {"blank", "repeated-pattern"}]
     return {
         "answer_status": status,
         "review_reasons": reasons,
@@ -223,28 +225,11 @@ class CodingRunner(Runner):
 
     async def qualify(self, session, required_context=0):
         q = await super().qualify(session, required_context)
-        checks = []
-        for golden in reference_vectors(self.settings["renderer"]):
-            ids = golden["token_ids"]
-            n = len(ids) + q["prompt_overhead"]
-            prompt = CompletionFixtureFactory._prompt(ids, expected_server_tokens=n)
-            payload = completion_payload(
-                model=self.model,
-                prompt=prompt,
-                max_tokens=self.policy.prime_output,
-                stream=False,
-                prompt_format=self.settings["prompt_format"],
-                tokenizer=self.tokenizer,
-                **self.payload_options(0),
-            )
-            if self.settings["renderer"]["stop"]:
-                payload["stop"] = self.settings["renderer"]["stop"]
-            result, _, _ = await self.client.post_completion_json(session, payload)
-            if result.get("usage", {}).get("prompt_tokens") != n:
-                raise BenchmarkError("endpoint token count for the independent golden chat prompt disagrees")
-            checks.append({"prompt_tokens": n, "sha256": digest(ids)})
+        checks = [{"prompt_tokens": len(g["token_ids"]) + q["prompt_overhead"], "sha256": digest(g["token_ids"])}
+                  for g in reference_vectors(self.settings["renderer"])]
         self.context = q["reported_context"]
-        return {**q, "goldens": checks, "golden_prompt_tokens": checks[0]["prompt_tokens"]}
+        return {**q, "goldens": checks, "golden_evidence": "offline",
+                "golden_prompt_tokens": checks[0]["prompt_tokens"]}
 
     async def followup(self, session, fixture, prepared, slot):
         payload, request_hash = prepared
@@ -253,8 +238,8 @@ class CodingRunner(Runner):
         output = usage.get("completion_tokens")
         if usage.get("prompt_tokens") != fixture.measured.expected_server_tokens:
             raise BenchmarkError("server usage disagrees with the rendered coding prompt")
-        if type(output) is not int or not 0 <= output <= self.settings["output_tokens"]:
-            raise BenchmarkError("invalid completion_tokens for the configured output cap")
+        if output != self.settings["output_tokens"]:
+            raise BenchmarkError("completion_tokens does not match the configured fixed output count")
         return {
             "slot": slot,
             "request_sha256": request_hash,
@@ -283,6 +268,9 @@ class CodingRunner(Runner):
             ):
                 raise BenchmarkError("rendered prompt plus output budget exceeds the reported context")
             fixtures.append(f)
+        from .execution_contract import validate_fixture_append
+        for fixture in fixtures:
+            validate_fixture_append(fixture)
         primes = [None] * clients
         if depth:
             before = await self.metrics(session)

@@ -35,6 +35,8 @@ class Runner:
         ready_command: list[str] | None = None,
         progress_file: Path | None = None,
     ) -> None:
+        from .execution_contract import validate_execution_contract
+        validate_execution_contract(settings)
         self.settings = settings
         self.model = settings["model"]
         self.policy = POLICIES[settings["adapter"]]
@@ -130,12 +132,14 @@ class Runner:
         }
 
     def request_payload(self, prompt, repeat: int, *, prime: bool) -> tuple[dict, str]:
+        from .execution_contract import validate_execution_contract
+        validate_execution_contract(self.settings)
         payload = completion_payload(
             model=self.model, prompt=prompt, max_tokens=self.policy.prime_output if prime else self.settings["output_tokens"],
             stream=not prime, tokenizer=self.tokenizer, prompt_format=self.settings["prompt_format"],
             **self.payload_options(repeat),
         )
-        if self.settings.get("renderer", {}).get("stop"):
+        if self.settings.get("generation_policy") != "fixed-output" and self.settings.get("renderer", {}).get("stop"):
             payload["stop"] = self.settings["renderer"]["stop"]
         request_hash = digest(payload)
         if self.directory:
@@ -197,6 +201,9 @@ class Runner:
             )
             for slot in range(concurrency)
         ]
+        from .execution_contract import validate_fixture_append
+        for fixture in fixtures:
+            validate_fixture_append(fixture)
         primes = [None] * concurrency
         if depth:
             before = await self.metrics(session)

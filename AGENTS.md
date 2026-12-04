@@ -1,5 +1,7 @@
 # Run a benchmark
 
+Standard requests use 2,048 new input tokens and 256 generated tokens, nine0–65536depths, two repeats and C1 unless the user explicitly chooses other settings. The fixed2K Python patch is `coding-append-2k-v2`; `patch` is its default case. Variable `coding-turn-v2` execution is retired. Tiny performance measurements require an explicit user request; never select them implicitly or infer output length from model-owner serving allowances.
+
 Read [README.md](README.md) for commands, [docs/coding.md](docs/coding.md) for coding workloads and [docs/method.md](docs/method.md) for explicit legacy measurements.
 
 1. Resolve the user's endpoint, exact served model (`GET /v1/models`), tokenizer, adapter, workload, renderer profile, cases, depths, repeats and concurrency. Keep sampling/thinking intentional; do not silently change them or replace coding with a legacy raw continuation. Pass credentials by environment-variable name only.
@@ -9,7 +11,7 @@ Read [README.md](README.md) for commands, [docs/coding.md](docs/coding.md) for c
 5. Run `validate`, then `report` as a table or JSON. Report both PP and TG, actual token/cache counts, measurement completeness, output-review status and the saved directory. Generated code is not graded for correctness.
 6. For a partial interruption, use the original command plus `--resume`. Keep partial evidence. A complete `needs-review` workload can exit nonzero; inspect its saved replies rather than rerunning it. A failed coding warm-up requires inspection and a corrected new run.
 
-Use the operator's prestarted server. Do not launch, restart, reconfigure, clear or stop it. `--mode` is a label; verify server-side speculative settings separately. Coding output stops naturally within its budget; only explicit legacy profiles require exactly 256 output tokens. Preserve flags, null rates and all emitted reasoning.
+Use the operator's prestarted server. Do not launch, restart, reconfigure, clear or stop it. `--mode` is a label; verify server-side speculative settings separately. Coding speed output has a fixed selected count, default256; explicit output-count overrides remain available. Do not chase complete coding answers for a throughput benchmark. Preserve flags, null rates and all emitted reasoning.
 
 Keep prompts, output, endpoint receipts and local paths private unless sharing is requested and the selected files have been reviewed. Never include machine-specific hosts, addresses, credentials or personal setup in public documentation. [Automation options](docs/automation.md) are optional; ordinary users do not need a campaign controller.
 

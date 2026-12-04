@@ -16,29 +16,35 @@ Choose the adapter for your server: `llama-cpp`, `vllm`, `gufo`, `dwarfstar`, `r
 
 ## Run
 
-Replace `MODEL`, `tokenizer.json` and `profile.json` with the selected model's values. This example measures one Python patch case at all nine standard history depths, with two repeats: **18 timed requests at C1**, plus initial endpoint/template checks and an excluded warm-up.
+The default `standard` measures 2,048 new input tokens and 256 generated tokens at nine history depths from 0 to 65,536, with two repeats: **18 timed requests at C1**.
 
 ```sh
-uv run llm-benchmark-runner fixture --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch
-uv run llm-benchmark-runner probe --base-url http://127.0.0.1:8000/v1 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch --depths 8192
-uv run llm-benchmark-runner run --base-url http://127.0.0.1:8000/v1 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch --concurrency 1 --out runs/coding
+uv run llm-benchmark-runner run --base-url http://127.0.0.1:8000/v1 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --out runs/standard
+```
+
+For the model-rendered Python function fix, select `coding-append-2k-v2` and a renderer profile. It also uses 2,048 new input tokens and defaults to 256 generated tokens; `patch` is the default case.
+
+```sh
+uv run llm-benchmark-runner fixture --workload coding-append-2k-v2 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch
+uv run llm-benchmark-runner probe --workload coding-append-2k-v2 --base-url http://127.0.0.1:8000/v1 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch --depths 8192
+uv run llm-benchmark-runner run --workload coding-append-2k-v2 --base-url http://127.0.0.1:8000/v1 --model MODEL --tokenizer tokenizer.json --adapter llama-cpp --renderer-profile profile.json --cases patch --concurrency 1 --out runs/coding
 uv run llm-benchmark-runner validate runs/coding
 uv run llm-benchmark-runner report runs/coding --format json
 ```
 
 `fixture` checks rendering and lengths offline. `probe` checks the actual model, streaming response and cache reuse. For authentication, pass only the environment-variable name with `--api-key-env BENCHMARK_API_KEY`.
 
-- The default `coding-turn-v2` measures natural coding follow-ups. Cases are `patch`, `test` and `diagnosis`; omitting `--cases` selects all three, giving 54 timed requests at C1.
-- `--workload coding-append-2k-v2` fixes the new prompt section to 2,048 tokens. Both workloads default to history targets 0–65,536 in 8,192-token steps and two repeats.
+- Variable-length coding follow-ups are not executable. New and resumed runs validate their timed input size before measurement.
+- `coding-append-2k-v2` fixes the new prompt section to 2,048 tokens, including depth zero. Select `--cases patch`, `test` or `diagnosis` explicitly to change the case set. All three cases give 54 timed requests at C1.
 - `--depths`, `--repeats`, `--concurrency` and `--max-output-tokens` set the intended scope. `--concurrency standard` selects C1/C4/C8/C16. For larger histories, use a [finite source pack](docs/coding.md#larger-context-packs).
-- Sampling and thinking come from the renderer profile. An explicit `--top-k` overrides its top-k. All emitted reasoning counts toward the output budget and measured generation.
+- Sampling and thinking come from the renderer profile. An explicit `--top-k` overrides its top-k. All emitted reasoning counts toward measured generation. Coding speed runs generate the selected count with EOS suppressed; `--max-output-tokens` explicitly changes the default 256. A renderer profile's serving budget does not select the benchmark size.
 - Use `--mode` to label the server configuration. Compare modes with the same model, workload, renderer, scope and sampling.
 
 ## Read or resume a run
 
 After an interruption, repeat the original `run` command with `--resume`. Only missing batches are measured; completed evidence is retained. A failed coding warm-up needs inspection and a corrected new run rather than automatic retries.
 
-`report` distinguishes missing measurements from a complete workload that needs output review. Blank, repetitive or capped replies remain saved; `run` and `validate` return nonzero for them. This is structural review, not a code-correctness score. Do not rerun a complete flagged dataset as though it were unfinished.
+`report` distinguishes missing measurements from a complete workload that needs output review. Blank or repetitive replies remain saved and require review. Reaching the selected fixed output length is expected and does not require a completed coding answer. This is structural review, not a code-correctness score. Do not rerun a complete flagged dataset as though it were unfinished.
 
 Runs contain prompts, generated text, endpoint receipts and local paths. Review files before sharing them. [Coding method and saved results](docs/coding.md)
 
