@@ -190,7 +190,9 @@ def report_coding(directory, settings):
         "unsupported v2 workload",
     )
     quals = {p.stem: checked(p, "qualification") for p in (directory / "qualification").glob("*.json")}
-    goldens = reference_vectors(settings["renderer"])
+    goldens = reference_vectors(
+        settings["renderer"], require_prefix=settings.get("generation_policy") != "fixed-output"
+    )
     for q in quals.values():
         expected = [
             {"prompt_tokens": len(g["token_ids"]) + q["prompt_overhead"], "sha256": digest(g["token_ids"])}

@@ -60,7 +60,7 @@ def fail_template(message):
     raise TemplateError(message)
 
 
-def reference_vectors(profile):
+def reference_vectors(profile, *, require_prefix=False):
     initial = {**profile["golden"], "add_generation_prompt": True}
     more = profile.get("goldens", [])
     previous = [
@@ -76,7 +76,8 @@ def reference_vectors(profile):
         if g.get("add_generation_prompt") is True and g["messages"] and g["messages"][-1]["role"] == "user"
     ]
     if not any(
-        f["messages"][:-1] == h["messages"] and f["token_ids"][: len(h["token_ids"])] == h["token_ids"]
+        f["messages"][:-1] == h["messages"]
+        and (not require_prefix or f["token_ids"][: len(h["token_ids"])] == h["token_ids"])
         for h in previous
         for f in followups
     ):
@@ -316,13 +317,9 @@ class CodingFactory:
 
         def render_reference(material):
             history = messages(material)
-            prefix = self.renderer.ids(history, generate=False)
-            final = self.renderer.ids(history + [question], generate=True)
-            if final[: len(prefix)] != prefix:
-                raise BenchmarkError(
-                    "model template does not preserve the complete prior turn as a token prefix"
-                )
-            return prefix, final
+            # Fixed-2K setup primes a literal slice of this final rendering.
+            # Separately rendered turns can legitimately revise earlier delimiters.
+            return self.renderer.ids(history + [question], generate=True)
 
         def render(n):
             return render_reference("\n".join(blocks[:n]))
@@ -339,14 +336,14 @@ class CodingFactory:
             all_ids = tokenizer.encode("\n".join(material))
             target = 2048 - self.overhead
             for start in (0, 1, 4, 8):
-                guess = target - len(render_reference("")[1])
+                guess = target - len(render_reference(""))
                 visited = set()
                 for _ in range(8):
                     if guess <= 0 or start + guess > len(all_ids) or guess in visited:
                         break
                     visited.add(guess)
                     source = tokenizer.decode(all_ids[start : start + guess])
-                    final = render_reference(source)[1]
+                    final = render_reference(source)
                     if len(final) == target:
                         return CompletionFixture(identity, 0, None, self._prompt(final))
                     guess += target - len(final)
@@ -355,9 +352,6 @@ class CodingFactory:
             )
 
         # Choose whole source excerpts. The natural history bin can be slightly below target.
-        def split(prefix, final):
-            return len(final) - 2048
-
         def actual_size(n):
             history = messages("\n".join(blocks[:n]))
             ids = self.renderer.ids(history + [question], generate=True)
@@ -379,8 +373,8 @@ class CodingFactory:
                 hi = index - 1
                 hint = min(hi, bisect_right(ends, ends[index] + depth - measured) - 1)
         self._sizes[case, depth] = lo
-        prefix, final = render(lo)
-        split_at = split(prefix, final)
+        final = render(lo)
+        split_at = len(final) - 2048
         actual = split_at + self.overhead
         if split_at <= 0 or not 0 <= depth - actual <= max(512, int(depth * 0.05)):
             raise BenchmarkError(

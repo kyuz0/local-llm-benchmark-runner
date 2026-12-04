@@ -384,3 +384,33 @@ async def roundtrip(tmp):
 
 def test_fixed_2k_coding_resume_and_fixed_output(tmp_path):
     asyncio.run(roundtrip(tmp_path))
+
+
+def test_fixed2k_accepts_default_rendering_that_revises_a_prior_delimiter(tmp_path):
+    from llm_benchmark_runner.workload.coding import reference_vectors
+    tok, tokenizer, profile_path, raw = inputs(tmp_path)
+    template = r"{% for m in messages %}{{m.role}}:{{m.content}}{% if m.role == 'assistant' %}{{'|continued|' if add_generation_prompt else '|finished|'}}{% endif %}{{ '\n' }}{% endfor %}{% if add_generation_prompt %}assistant:{% endif %}"
+    (tmp_path / raw["template_path"]).write_text(template)
+    raw["template_sha256"] = hashlib.sha256(template.encode()).hexdigest()
+    prior = "system:Reference.\nuser:Question.\nassistant:Prior reply.|finished|\n"
+    extended = "system:Reference.\nuser:Question.\nassistant:Prior reply.|continued|\nuser:Follow up.\nassistant:"
+    raw["goldens"][0]["token_ids"] = tokenizer.encode(prior)
+    raw["goldens"][1]["token_ids"] = tokenizer.encode(extended)
+    write_json(profile_path, raw)
+    profile = load_profile(profile_path, "fixture-model", tokenizer, raw["tokenizer_sha256"])
+    # Historical natural-turn validation keeps its original cross-render contract.
+    with pytest.raises(BenchmarkError, match="prior assistant turn"):
+        reference_vectors(profile, require_prefix=True)
+    factory = CodingFactory(tokenizer, {"renderer": profile, "workload": "coding-append-2k-v2"}, 0, 0)
+    for depth in (0, 8192, 65536):
+        fixture = factory.fixture(identity="engine-default-rendering", depth=depth, case="patch")
+        if depth == 0:
+            assert fixture.setup is None and len(fixture.measured.tokens) == 2048
+        else:
+            assert fixture.measured.tokens[:len(fixture.setup.tokens)] == fixture.setup.tokens
+            assert len(fixture.measured.tokens) - len(fixture.setup.tokens) == 2048
+    # Every independent rendering is still checked exactly.
+    raw["goldens"][1]["token_ids"].pop()
+    write_json(profile_path, raw)
+    with pytest.raises(BenchmarkError, match="golden token IDs"):
+        load_profile(profile_path, "fixture-model", tokenizer, raw["tokenizer_sha256"])
