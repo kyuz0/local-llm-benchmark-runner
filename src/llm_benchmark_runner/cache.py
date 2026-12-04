@@ -75,7 +75,18 @@ def record_cache(
         if observed:
             valid = cached <= depth
         elif policy.name == "gufo":
-            valid = not depth or depth <= cached <= depth + 1
+            # Qwen4 extends from four-token-aligned component checkpoints.
+            # Require the native cache evidence before accepting that replay;
+            # the one-token prime may still yield the existing +1 cache hit.
+            component = request.get("response_extensions", {}).get("timings", {}).get("component_cache")
+            aligned_restore = (
+                depth > 0 and cached == depth - depth % 4
+                and isinstance(component, dict)
+                and component.get("schema") == "component-cache-v1"
+                and component.get("selected_tokens") == cached
+                and component.get("prefilled_tokens") == prompt - cached
+            )
+            valid = not depth or depth <= cached <= depth + 1 or aligned_restore
         else:
             valid = not depth or cached == depth
         if not valid:

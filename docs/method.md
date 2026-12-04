@@ -22,7 +22,7 @@ Use `--workload speculative-production` for a sampled comparison. It sets temper
 | `loom` | Qualified natural-EOS raw Completions build with exact per-request cached-token counts; use text prompts. The native chat endpoint alone is insufficient. |
 | `dwarfstar` | The history request asks for zero output tokens. The follow-up must report the full history as cached. |
 | `maya-glm` | The history request includes the first token of the unchanged extension. The follow-up must report the target history depth as cached. |
-| `gufo` | The server can cache one extra token if the history request generates the first token of the extension. |
+| `gufo` | The server can cache one extra token if priming generates the extension’s first token. Qwen4 can restore a four-token-aligned checkpoint when native component-cache counts confirm the replayed history and computed input. |
 | `radiance`, `affinity` | The server can restore part of the history or none of it. The result records the actual counts. |
 | `strix` | Uses native cache fields when the server sends them. The runner skips the policy event that precedes generation. |
 | `vllm` | Reads exclusive `/metrics` counters for prompt queries, cache hits and tokens computed. Also checks each lane's reported cache use when available. |

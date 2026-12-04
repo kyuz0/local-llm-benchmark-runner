@@ -79,3 +79,48 @@ def test_vllm_refuses_ambiguous_metric_series():
             'vllm:prefix_cache_queries_total{model_name="first"} 0\n'
             'vllm:prefix_cache_queries_total{model_name="second"} 1\n'
         )
+
+
+def gufo_aligned_request(cached=16316):
+    return {
+        "prompt_tokens": 18367,
+        "prompt_tokens_details": {"cached_tokens": cached},
+        "response_extensions": {"timings": {"component_cache": {
+            "schema": "component-cache-v1", "selected_tokens": cached,
+            "prefilled_tokens": 18367 - cached,
+        }}},
+    }
+
+
+def test_gufo_aligned_checkpoint_replays_history_without_crediting_extra_append():
+    from llm_benchmark_runner.coding_run import cache_account
+
+    request = gufo_aligned_request()
+    cache_account({"adapter": "gufo", "missing_cached_zero": False}, [request], [16319], None)
+    assert request["cached_depth_tokens"] == 16316
+    assert request["new_prompt_tokens"] == 2051
+    assert request["replayed_history_tokens"] == 3
+    assert request["followup_prompt_tokens"] == 2048
+
+
+@pytest.mark.parametrize("cached", [0, 16315, 16317, 16321])
+def test_gufo_rejects_unexplained_partial_or_excess_cache_hits(cached):
+    with pytest.raises(BenchmarkError, match="cached tokens"):
+        record_cache(POLICIES["gufo"], [gufo_aligned_request(cached)], 16319, None)
+
+
+@pytest.mark.parametrize("field,value", [
+    ("schema", "unknown"), ("selected_tokens", 16319), ("prefilled_tokens", 2048),
+])
+def test_gufo_aligned_restore_requires_matching_component_evidence(field, value):
+    request = gufo_aligned_request()
+    request["response_extensions"]["timings"]["component_cache"][field] = value
+    with pytest.raises(BenchmarkError, match="cached tokens"):
+        record_cache(POLICIES["gufo"], [request], 16319, None)
+
+
+def test_gufo_partial_hit_without_native_component_evidence_remains_invalid():
+    request = gufo_aligned_request()
+    request.pop("response_extensions")
+    with pytest.raises(BenchmarkError, match="cached tokens"):
+        record_cache(POLICIES["gufo"], [request], 16319, None)
