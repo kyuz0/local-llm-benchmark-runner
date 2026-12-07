@@ -124,3 +124,38 @@ def test_gufo_partial_hit_without_native_component_evidence_remains_invalid():
     request.pop("response_extensions")
     with pytest.raises(BenchmarkError, match="cached tokens"):
         record_cache(POLICIES["gufo"], [request], 16319, None)
+
+
+@pytest.mark.parametrize("cached", [0, 4096, 8192])
+def test_qwen_strix_records_actual_restore_and_recomputed_history(cached):
+    request = {"prompt_tokens": 10240, "prompt_tokens_details": {"cached_tokens": cached}}
+    record_cache(POLICIES["strix-qwen"], [request], 8192, None)
+    assert request["cached_depth_tokens"] == cached
+    assert request["new_prompt_tokens"] == 10240 - cached
+    assert request["replayed_history_tokens"] == 8192 - cached
+    assert request["followup_prompt_tokens"] == 2048
+    assert request["cache_evidence"] == "strix-qwen-request-usage"
+
+
+@pytest.mark.parametrize("depth,cached", [(8192, None), (8192, 8193), (8192, -1), (8192, True), (0, None), (0, 1)])
+def test_qwen_strix_requires_explicit_bounded_usage_at_every_depth(depth, cached):
+    details = {} if cached is None else {"cached_tokens": cached}
+    request = {"prompt_tokens": depth + 2048, "prompt_tokens_details": details,
+               "response_extensions": {"strix": {"prefix_cache": {"hit_tokens": depth}}}}
+    with pytest.raises(BenchmarkError):
+        record_cache(POLICIES["strix-qwen"], [request], depth, None, missing_cached_zero=True)
+
+
+def test_deepseek_strix_still_requires_exact_history_restore():
+    with pytest.raises(BenchmarkError, match="cached tokens"):
+        record_cache(POLICIES["strix"], [{"prompt_tokens": 10240,
+                     "prompt_tokens_details": {"cached_tokens": 4096}}], 8192, None)
+
+
+@pytest.mark.parametrize("adapter", ["strix", "strix-qwen"])
+def test_strix_policy_only_receipt_does_not_start_decode_clock(adapter):
+    policy = POLICIES[adapter]
+    initial = {"strix": {"sampling_requested": "greedy", "max_tokens_effective": 256}}
+    assert not policy.is_generation_event(initial, {"text": ""})
+    assert policy.is_generation_event(initial, {"text": "first token"})
+    assert policy.is_generation_event({"strix": {**initial["strix"], "prefill_ms": 1}}, {"text": ""})

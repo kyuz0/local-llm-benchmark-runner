@@ -16,7 +16,7 @@ class CachePolicy:
     def is_generation_event(self, chunk: dict, choice: dict) -> bool:
         policy = chunk.get("strix")
         return not (
-            self.name == "strix"
+            self.name in {"strix", "strix-qwen"}
             and choice.get("text") == ""
             and isinstance(policy, dict)
             and "sampling_requested" in policy
@@ -43,7 +43,7 @@ class CachePolicy:
 
 POLICIES = {
     name: CachePolicy(name)
-    for name in ("llama-cpp", "loom", "radiance", "affinity", "gufo", "maya", "strix", "vllm")
+    for name in ("llama-cpp", "loom", "radiance", "affinity", "gufo", "maya", "strix", "strix-qwen", "vllm")
 }
 POLICIES["dwarfstar"] = CachePolicy("dwarfstar", prime_output=0)
 POLICIES["maya-glm"] = CachePolicy("maya-glm", prime_extra_input=1)
@@ -66,12 +66,12 @@ def record_cache(
     for request in requests:
         details = request.get("prompt_tokens_details") or {}
         cached = details.get("cached_tokens")
-        if cached is None and depth == 0 and missing_cached_zero:
+        if cached is None and depth == 0 and missing_cached_zero and policy.name != "strix-qwen":
             cached = 0
         prompt = request["prompt_tokens"]
         if type(cached) is not int or not 0 <= cached <= prompt:
             raise BenchmarkError(f"{policy.name} omitted or returned an invalid cached token count")
-        observed = policy.name in {"radiance", "affinity"}
+        observed = policy.name in {"radiance", "affinity", "strix-qwen"}
         if observed:
             valid = cached <= depth
         elif policy.name == "gufo":
@@ -100,7 +100,7 @@ def record_cache(
             new_prompt_tokens=computed,
             replayed_history_tokens=max(0, depth - cached),
             cache_evidence="strix-prefix-cache" if policy.name == "strix" and isinstance(native, dict)
-            else "completion-usage",
+            else "strix-qwen-request-usage" if policy.name == "strix-qwen" else "completion-usage",
         )
         if observed:
             request["followup_prompt_tokens"] = prompt - depth
