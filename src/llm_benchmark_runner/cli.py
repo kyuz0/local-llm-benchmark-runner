@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 import aiohttp
 
 from .coding_run import CodingRunner
-from .workload.coding import CASES, CODING, EXACT, load_profile, select_pack
+from .workload.coding import CASES, CODING, EXACT, EXACT_APPEND_TOKENS, load_profile, select_pack
 from .cache import POLICIES
 from .errors import BenchmarkError
 from .report import render_table, report
@@ -38,7 +38,7 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("--tokenizer", type=Path, required=True, help="tokenizer.json for the served model")
         command.add_argument("--adapter", choices=POLICIES, required=True, help="server cache and streaming format")
         command.add_argument("--prompt-format", choices=("token-ids", "text"), help="default: text for Loom, token-ids for other adapters")
-        command.add_argument("--workload", choices=[EXACT, *WORKLOADS, "legacy-standard", "legacy-speculative-production"], default="standard")
+        command.add_argument("--workload", choices=[*EXACT_APPEND_TOKENS, *WORKLOADS, "legacy-standard", "legacy-speculative-production"], default="standard")
         command.add_argument("--context-root", type=Path, help="unpacked aiohttp 3.14.3 source or root of a custom pack")
         command.add_argument("--context-pack", type=Path, help="ordered manifest of frozen context files under --context-root")
         command.add_argument("--renderer-profile", type=Path, help="model template, independent golden IDs and decoding settings")
@@ -135,7 +135,7 @@ def resolve(args) -> tuple[dict, TokenCounter, str]:
         settings.pop("trace")
         settings.update(schema_version=2, protocol="model-rendered-coding-v2", renderer=profile,
                         pack=args.context.identity, cases=cases, repeats=repeats,
-                        output_tokens=cap, followup_tokens=2048, generation_policy="fixed-output",
+                        output_tokens=cap, followup_tokens=EXACT_APPEND_TOKENS[args.workload], generation_policy="fixed-output",
                         fixture_set=args.context.identity["id"], seed=args.seed)
     else:
         if any(v is not None for v in (args.context_root, args.context_pack, args.renderer_profile, args.cases, args.repeats, args.max_output_tokens)) or args.seed != 424242:

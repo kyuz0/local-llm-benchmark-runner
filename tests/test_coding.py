@@ -62,12 +62,13 @@ def inputs(tmp):
 def test_renderer_evidence_and_fixture_shapes(tmp_path):
     tok, tokenizer, p, raw = inputs(tmp_path)
     profile = load_profile(p, "fixture-model", tokenizer, raw["tokenizer_sha256"])
-    for style in ("coding-append-2k-v2",):
+    for style in ("coding-append-2k-v2", "coding-append-8k-v2"):
         factory = CodingFactory(tokenizer, {"renderer": profile, "workload": style}, 0, 0)
+        expected_append = 8192 if style == "coding-append-8k-v2" else 2048
         for case in ("patch", "test", "diagnosis"):
             cold = factory.fixture(identity="same-nonce", depth=0, case=case)
             assert cold.setup is None and cold.depth == 0
-            assert (cold.measured.expected_server_tokens == 2048) == (style == "coding-append-2k-v2")
+            assert cold.measured.expected_server_tokens == expected_append
             fixtures = [factory.fixture(identity="same-nonce", depth=d, case=case) for d in (8192, 65536)]
             assert all(f.measured.tokens[: len(f.setup.tokens)] == f.setup.tokens for f in fixtures)
             terminals = [
@@ -77,7 +78,7 @@ def test_renderer_evidence_and_fixture_shapes(tmp_path):
             assert terminals[0] == terminals[1] and terminals[0].endswith("assistant:")
             assert len(fixtures[0].setup.tokens) < len(fixtures[1].setup.tokens)
             assert all(
-                (len(f.measured.tokens) - len(f.setup.tokens) == 2048) == (style == "coding-append-2k-v2")
+                len(f.measured.tokens) - len(f.setup.tokens) == expected_append
                 for f in fixtures
             )
     raw["golden"]["token_ids"].pop()
@@ -184,7 +185,8 @@ def test_gufo_headerless_final_and_reopened_thoughts():
     assert headed["visible_answer"] == "final" and headed["answer_marker_observed"]
 
 
-async def roundtrip(tmp):
+async def roundtrip(tmp, workload="coding-append-2k-v2"):
+    append = 8192 if workload == "coding-append-8k-v2" else 2048
     tok, tokenizer, profile, _ = inputs(tmp)
     primed = set()
     seen = []
@@ -192,7 +194,7 @@ async def roundtrip(tmp):
     gufo_dialect = []
 
     async def models(_):
-        return web.json_response({"data": [{"id": "fixture-model", "context_length": 12000}]})
+        return web.json_response({"data": [{"id": "fixture-model", "context_length": 20000}]})
 
     async def completions(request):
         p = await request.json()
@@ -246,7 +248,7 @@ async def roundtrip(tmp):
         await web.TCPSite(server, "127.0.0.1", 0).start()
         out = tmp / "run"
         opts = [
-            "--workload", "coding-append-2k-v2",
+            "--workload", workload,
             "--model",
             "fixture-model",
             "--tokenizer",
@@ -282,7 +284,7 @@ async def roundtrip(tmp):
         assert sum(result["decode_basis_counts"].values()) == 4 and result["output_cap_reached_count"] == 4
         assert result["schema_version"] == 2 and sum(result["answer_status_counts"].values()) == 4
         assert result["settings"]["generation_policy"] == "fixed-output"
-        assert all(q["append_tokens"] == 2048 and q["output_tokens"] == 256
+        assert all(q["append_tokens"] == append and q["output_tokens"] == 256
                    for row in result["rows"] for rep in row["repeats"] for q in rep["requests"])
         assert (
             "blank" in result["answer_status_counts"] and "visible-ungraded" in result["answer_status_counts"]
@@ -297,7 +299,7 @@ async def roundtrip(tmp):
         raw.update(thinking="high", answer_marker="<answer>")
         write_json(profile, raw)
         base = [
-            "--workload", "coding-append-2k-v2",
+            "--workload", workload,
             "--model",
             "fixture-model",
             "--tokenizer",
@@ -414,3 +416,19 @@ def test_fixed2k_accepts_default_rendering_that_revises_a_prior_delimiter(tmp_pa
     write_json(profile_path, raw)
     with pytest.raises(BenchmarkError, match="golden token IDs"):
         load_profile(profile_path, "fixture-model", tokenizer, raw["tokenizer_sha256"])
+
+
+def test_explicit_8k_coding_resume_and_fixed_output(tmp_path):
+    asyncio.run(roundtrip(tmp_path, 'coding-append-8k-v2'))
+
+
+def test_existing_2k_fixtures_keep_their_token_identities(tmp_path):
+    tok, counter, p, raw = inputs(tmp_path)
+    profile = load_profile(p, "fixture-model", counter, raw["tokenizer_sha256"])
+    factory = CodingFactory(counter, {"renderer": profile, "workload": "coding-append-2k-v2"}, 0, 0)
+    expected = {'0': {'depth': 0, 'tokens_sha256': 'eecea0070a4aa48cf2bef8229b3bc133c349febed578823f8f5affcaca57140e', 'setup_sha256': None}, '8192': {'depth': 8039, 'tokens_sha256': '26e566a0d6bbe1a057d699c583bace9be105d5a4e50d02e767ec52160445ef60', 'setup_sha256': '1a190be23585b158157042398ff4bdeae43375d6332046aadac6e66dcf10bfdd'}, '65536': {'depth': 65433, 'tokens_sha256': '135981575b7e9e819efd82ee441b90b283a31deb56510e6c364105eea4c08e4d', 'setup_sha256': 'a1818163106ba3163cae9804f3103b7ef9451dd9fae85d7fd30701ff1a8cb8b4'}}
+    for depth, original in expected.items():
+        fixture = factory.fixture(identity="fixed2k-preservation", depth=int(depth), case="patch")
+        assert fixture.depth == original["depth"]
+        assert digest(fixture.measured.tokens) == original["tokens_sha256"]
+        assert (digest(fixture.setup.tokens) if fixture.setup else None) == original["setup_sha256"]

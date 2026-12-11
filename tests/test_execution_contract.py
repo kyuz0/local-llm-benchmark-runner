@@ -62,3 +62,25 @@ def test_tiny_fixture_is_rejected_independently_of_full_context_length():
         validate_fixture_append(tiny)
     exact = SimpleNamespace(depth=65536, measured=SimpleNamespace(expected_server_tokens=65536+2048))
     validate_fixture_append(exact)
+
+
+def test_explicit_8k_contract_keeps_default_2k_guard(tmp_path):
+    tokenizer, _, profile, _ = inputs(tmp_path)
+    args = arguments(tokenizer)+['--workload', 'coding-append-8k-v2', '--renderer-profile', str(profile)]
+    settings, _, _ = resolve(parser().parse_args(args))
+    assert settings['followup_tokens'] == 8192 and settings['output_tokens'] == 256
+    validate_execution_contract(settings)
+    for wrong in (88, 2048):
+        with pytest.raises(BenchmarkError, match='8192'):
+            validate_execution_contract({**settings, 'followup_tokens': wrong})
+    fixture = SimpleNamespace(depth=65536, measured=SimpleNamespace(expected_server_tokens=65536+8192))
+    validate_fixture_append(fixture, 8192)
+    with pytest.raises(BenchmarkError, match='2048'):
+        validate_fixture_append(fixture)
+
+
+def test_independent_report_rejects_contradictory_8k_settings(tmp_path):
+    from llm_benchmark_runner.coding_report import report_coding
+    with pytest.raises(BenchmarkError, match='8192'):
+        report_coding(tmp_path, {'protocol':'model-rendered-coding-v2','workload':'coding-append-8k-v2',
+                     'followup_tokens':2048,'generation_policy':'fixed-output','output_tokens':256})

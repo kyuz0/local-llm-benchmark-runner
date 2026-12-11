@@ -9,7 +9,7 @@ from .cache import POLICIES
 from .coding_run import assess, cache_account, filename, matrix, sample_options
 from .errors import BenchmarkError
 from .storage import digest, read_json
-from .workload.coding import CODING, EXACT, reference_vectors
+from .workload.coding import CODING, EXACT_APPEND_TOKENS, reference_vectors
 from .workload.metrics import summarize
 
 
@@ -90,8 +90,8 @@ def summarize_batch(directory, batch, settings, quals, seen):
                 "prime does not match history size, token prefix or barrier",
             )
         check(r["followup_prompt_tokens"] > 0, "empty coding append")
-        if settings["workload"] == EXACT:
-            check(r["followup_prompt_tokens"] == 2048, "incorrect exact-append length")
+        if settings["workload"] in EXACT_APPEND_TOKENS:
+            check(r["followup_prompt_tokens"] == EXACT_APPEND_TOKENS[settings["workload"]], "incorrect exact-append length")
         start, first, last, end = (
             r[k] for k in ("request_start", "first_output", "last_output", "stream_end")
         )
@@ -189,6 +189,9 @@ def report_coding(directory, settings):
         settings["protocol"] == "model-rendered-coding-v2" and settings["workload"] in CODING,
         "unsupported v2 workload",
     )
+    if settings["workload"] == "coding-append-8k-v2" or settings.get("generation_policy") == "fixed-output":
+        from .execution_contract import validate_execution_contract
+        validate_execution_contract(settings)
     quals = {p.stem: checked(p, "qualification") for p in (directory / "qualification").glob("*.json")}
     goldens = reference_vectors(
         settings["renderer"], require_prefix=settings.get("generation_policy") != "fixed-output"

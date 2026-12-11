@@ -203,7 +203,7 @@ class Runner:
         ]
         from .execution_contract import validate_fixture_append
         for fixture in fixtures:
-            validate_fixture_append(fixture)
+            validate_fixture_append(fixture, self.settings["followup_tokens"])
         primes = [None] * concurrency
         if depth:
             before = await self.metrics(session)

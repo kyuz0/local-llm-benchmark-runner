@@ -32,6 +32,8 @@ uv run llm-benchmark-runner validate runs/coding
 uv run llm-benchmark-runner report runs/coding --format json
 ```
 
+For an explicit larger-input comparison, select `--workload coding-append-8k-v2`. It uses exactly 8,192 new input tokens at every depth, including warm-up, and retains the default 256 generated tokens. It has a separate saved-run and result identity; the default standard and 2K coding workloads remain unchanged.
+
 `fixture` checks rendering and lengths offline. `probe` checks the actual model, streaming response and cache reuse. For authentication, pass only the environment-variable name with `--api-key-env BENCHMARK_API_KEY`.
 
 - Variable-length coding follow-ups are not executable. New and resumed runs validate their timed input size before measurement.
