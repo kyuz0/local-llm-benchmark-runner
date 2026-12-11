@@ -17,12 +17,12 @@ from jinja2.ext import Extension
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 
 from ..errors import BenchmarkError
+from ..execution_contract import EXACT, EXACT8, EXACT_APPEND_TOKENS
 from ..storage import digest
 from .completions import CompletionFixture, CompletionFixtureFactory
 
 NATURAL = "coding-turn-v2"
-EXACT = "coding-append-2k-v2"
-CODING = (NATURAL, EXACT)
+CODING = (NATURAL, *EXACT_APPEND_TOKENS)
 CASES = json.loads((Path(__file__).resolve().parents[1] / "data/coding-cases-v2.json").read_text())
 # Each file appears once. These parts of aiohttp predate the independent application exercises.
 MODULES = (
@@ -283,8 +283,9 @@ def select_pack(root, manifest_path):
 
 class CodingFactory:
     def __init__(self, tokenizer, settings, overhead, extra, pack=PACK):
-        if settings.get("workload") != EXACT:
+        if settings.get("workload") not in EXACT_APPEND_TOKENS:
             raise BenchmarkError("Variable-length coding follow-ups are retired; use coding-append-2k-v2.")
+        self.append_tokens = EXACT_APPEND_TOKENS[settings["workload"]]
         self.renderer = Renderer(settings["renderer"], tokenizer)
         self.settings = settings
         self.overhead = overhead
@@ -317,7 +318,7 @@ class CodingFactory:
 
         def render_reference(material):
             history = messages(material)
-            # Fixed-2K setup primes a literal slice of this final rendering.
+            # Setup primes a literal slice of the selected fixed-size rendering.
             # Separately rendered turns can legitimately revise earlier delimiters.
             return self.renderer.ids(history + [question], generate=True)
 
@@ -331,10 +332,10 @@ class CodingFactory:
             material = []
             for block in blocks:
                 material.append(block)
-                if len(material) % 16 == 0 and tokenizer.count("\n".join(material)) >= 2500:
+                if len(material) % 16 == 0 and tokenizer.count("\n".join(material)) >= self.append_tokens + 452:
                     break
             all_ids = tokenizer.encode("\n".join(material))
-            target = 2048 - self.overhead
+            target = self.append_tokens - self.overhead
             for start in (0, 1, 4, 8):
                 guess = target - len(render_reference(""))
                 visited = set()
@@ -348,14 +349,14 @@ class CodingFactory:
                         return CompletionFixture(identity, 0, None, self._prompt(final))
                     guess += target - len(final)
             raise BenchmarkError(
-                "could not form an exact 2048-token cold turn from the distinct source material"
+                f"could not form an exact {self.append_tokens}-token cold turn from the distinct source material"
             )
 
         # Choose whole source excerpts. The natural history bin can be slightly below target.
         def actual_size(n):
             history = messages("\n".join(blocks[:n]))
             ids = self.renderer.ids(history + [question], generate=True)
-            return len(ids) + self.overhead - 2048
+            return len(ids) + self.overhead - self.append_tokens
 
         base = actual_size(0)
         ends = self.block_ends
@@ -374,7 +375,7 @@ class CodingFactory:
                 hint = min(hi, bisect_right(ends, ends[index] + depth - measured) - 1)
         self._sizes[case, depth] = lo
         final = render(lo)
-        split_at = len(final) - 2048
+        split_at = len(final) - self.append_tokens
         actual = split_at + self.overhead
         if split_at <= 0 or not 0 <= depth - actual <= max(512, int(depth * 0.05)):
             raise BenchmarkError(
